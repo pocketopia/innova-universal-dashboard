@@ -620,13 +620,13 @@ export default function StreamShareDashboard({ userNode, onBack }: StreamShareDa
   
   useEffect(() => {
     if (activeTab !== 'messages' || cloudMessages.length === 0) return;
-    const activeCh = viewMode === 'creator' ? activeMessageChannel : 'ALL_CLIENT';
+    const activeCh = viewMode === 'creator' ? creatorMsgChannel : 'ALL_CLIENT';
     const peersInCh = getPeersForChannel(activeCh === 'platform_live' ? 'platform_live' : 'dashboard');
     const curPeer = activeChatPeer || peersInCh[0]?.handle || '@TICKER';
 
     const unreadVisible = cloudMessages.filter((m) => {
       if (m.isRead) return false;
-      if (viewMode === 'creator' && m.channel !== activeMessageChannel) return false;
+      if (viewMode === 'creator' && m.channel !== creatorMsgChannel) return false;
       if (viewMode === 'client' && m.channel !== 'dashboard' && m.channel !== 'platform_live') return false;
       return (
         (normalizeHandle(m.from) === myHandle && normalizeHandle(m.to) === curPeer) ||
@@ -649,7 +649,7 @@ export default function StreamShareDashboard({ userNode, onBack }: StreamShareDa
         headers: { 'x-tenant-id': 'StreamShare', 'x-user-name': myHandle },
       }).catch(() => {});
     });
-  }, [activeTab, activeMessageChannel, activeChatPeer, viewMode, cloudMessages, myHandle]);
+  }, [activeTab, creatorMsgChannel, activeChatPeer, viewMode, cloudMessages, myHandle]);
 
   const totalUnreadCount = viewMode === 'client' ? (goldenUnreadCount + dashMsgCount) : (goldenUnreadCount + dashMsgCount);
 
