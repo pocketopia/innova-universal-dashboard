@@ -120,7 +120,19 @@ export function sendTelegramMessage(params: {
 
 export function markTelegramRead(id: string, read: boolean = true): TelegramMessage[] {
   const list = loadTelegramMessages().map((m) => (m.id === id ? { ...m, read } : m));
-  return saveTelegramMessages(list);
+  const saved = saveTelegramMessages(list);
+  if (read && id.startsWith('msg_')) {
+    fetch(`${getBrainApiBase()}/messages/${encodeURIComponent(id)}/read`, {
+      method: 'PATCH',
+      headers: { 'x-tenant-id': 'ALL' },
+    }).catch(() => {});
+  }
+  try {
+    const bc = new BroadcastChannel('innova_telegram_sync');
+    bc.postMessage({ type: 'INNOVA_TELEGRAM_READ_SYNC', id, read });
+    bc.close();
+  } catch {}
+  return saved;
 }
 
 export function toggleTelegramStar(id: string): TelegramMessage[] {
@@ -159,9 +171,18 @@ export async function syncTelegramWithMasterBrain(activeHandle?: string): Promis
     const byId = new Map<string, TelegramMessage>();
     localList.forEach((m) => byId.set(m.id, m));
 
+    const remoteIds = new Set(remoteList.map((r: any) => r.id));
     let changed = false;
+    // Remove stale cloud msg_* items that were deleted from Firestore
+    for (const existingId of Array.from(byId.keys())) {
+      if (existingId.startsWith('msg_') && !remoteIds.has(existingId)) {
+        byId.delete(existingId);
+        changed = true;
+      }
+    }
     for (const rm of remoteList) {
-      if (!byId.has(rm.id)) {
+      const existing = byId.get(rm.id);
+      if (!existing) {
         changed = true;
         byId.set(rm.id, {
           id: rm.id,
@@ -178,6 +199,9 @@ export async function syncTelegramWithMasterBrain(activeHandle?: string): Promis
           createdAt: rm.timestamp ? new Date(rm.timestamp).toLocaleString() : new Date().toLocaleString(),
           timestampMs: rm.timestamp ? new Date(rm.timestamp).getTime() : Date.now(),
         });
+      } else if (Boolean(rm.isRead) && !existing.read) {
+        changed = true;
+        byId.set(rm.id, { ...existing, read: true });
       }
     }
     const merged = Array.from(byId.values()).sort((a, b) => b.timestampMs - a.timestampMs);

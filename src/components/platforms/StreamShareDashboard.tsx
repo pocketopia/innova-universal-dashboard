@@ -1,6 +1,7 @@
 import UniversalScrubPlayer from '../UniversalScrubPlayer';
 import React, { useState, useRef, useEffect, useCallback } from 'react';
 import { API_BASE_URL, submitContent, fetchEcosystemContent } from '../../lib/apiClient';
+import { markTelegramRead } from '../../lib/innovaTelegramDb';
 import DraftExitGuardModal from '../DraftExitGuardModal';
 import {
   savePlatformDraftMeta,
@@ -615,7 +616,42 @@ export default function StreamShareDashboard({ userNode, onBack }: StreamShareDa
   };
 
   const goldenUnreadCount = cloudMessages.filter((m) => m.channel === 'platform_live' && !m.isRead).length;
-  const dashMsgCount = cloudMessages.filter((m) => m.channel === 'dashboard').length;
+  const dashMsgCount = cloudMessages.filter((m) => m.channel === 'dashboard' && !m.isRead).length;
+  
+  useEffect(() => {
+    if (activeTab !== 'messages' || cloudMessages.length === 0) return;
+    const activeCh = viewMode === 'creator' ? activeMessageChannel : 'ALL_CLIENT';
+    const peersInCh = getPeersForChannel(activeCh === 'platform_live' ? 'platform_live' : 'dashboard');
+    const curPeer = activeChatPeer || peersInCh[0]?.handle || '@TICKER';
+
+    const unreadVisible = cloudMessages.filter((m) => {
+      if (m.isRead) return false;
+      if (viewMode === 'creator' && m.channel !== activeMessageChannel) return false;
+      if (viewMode === 'client' && m.channel !== 'dashboard' && m.channel !== 'platform_live') return false;
+      return (
+        (normalizeHandle(m.from) === myHandle && normalizeHandle(m.to) === curPeer) ||
+        (normalizeHandle(m.from) === curPeer && normalizeHandle(m.to) === myHandle) ||
+        (myHandle === '@TICKER' && (normalizeHandle(m.from) === curPeer || normalizeHandle(m.to) === curPeer))
+      );
+    });
+
+    if (unreadVisible.length === 0) return;
+    const idsToMark = new Set(unreadVisible.map((m) => m.id));
+
+    // 1. Instant UI badge clear
+    setCloudMessages((prev) => prev.map((m) => (idsToMark.has(m.id) ? { ...m, isRead: true } : m)));
+
+    // 2. Persist read receipt to Master Brain Firestore & Innova Telegram badge
+    unreadVisible.forEach((m) => {
+      markTelegramRead(m.id, true);
+      fetch(`${API_BASE_URL}/messages/${encodeURIComponent(m.id)}/read`, {
+        method: 'PATCH',
+        headers: { 'x-tenant-id': 'StreamShare', 'x-user-name': myHandle },
+      }).catch(() => {});
+    });
+  }, [activeTab, activeMessageChannel, activeChatPeer, viewMode, cloudMessages, myHandle]);
+
+  const totalUnreadCount = viewMode === 'client' ? (goldenUnreadCount + dashMsgCount) : (goldenUnreadCount + dashMsgCount);
 
   const renderRoster = () => (
     <div className="space-y-6">
@@ -1667,7 +1703,14 @@ export default function StreamShareDashboard({ userNode, onBack }: StreamShareDa
                     : 'text-slate-400 hover:text-white hover:bg-white/5'
                 }`}
               >
-                <MessageSquare className="w-4 h-4" /> Message Creator
+                <span className="flex items-center justify-between w-full">
+                  <span className="flex items-center gap-3"><MessageSquare className="w-4 h-4" /> Message Creator</span>
+                  {totalUnreadCount > 0 && (
+                    <span className="px-1.5 py-0.5 text-[10px] font-mono font-bold rounded-full bg-emerald-400 text-black">
+                      {totalUnreadCount}
+                    </span>
+                  )}
+                </span>
               </button>
             </>
           )}
