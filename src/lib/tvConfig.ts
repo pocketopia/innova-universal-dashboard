@@ -238,7 +238,9 @@ export const initTVMode = (): void => {
     document.head.appendChild(metaTag);
     
     // Prevent default touch behaviors that interfere with D-Pad
-    document.addEventListener('keydown', (e) => {
+    document.addEventListener('keydown', (e) => { /* BACKSPACE_INPUT_GUARD */
+    const el = document.activeElement as HTMLElement | null;
+    if (el && (el.tagName === 'INPUT' || el.tagName === 'TEXTAREA' || el.tagName === 'SELECT' || el.isContentEditable)) return;
       if (isTVNavigationKey(e.keyCode)) {
         // Allow default behavior for navigation
       }
@@ -381,7 +383,9 @@ export const getTizenAppInfo = (app: StandaloneApp) => {
 export const initTizenMode = (): void => {
   if (typeof window !== 'undefined') {
     // Tizen-specific initialization
-    document.addEventListener('keydown', (e) => {
+    document.addEventListener('keydown', (e) => { /* BACKSPACE_INPUT_GUARD */
+    const el = document.activeElement as HTMLElement | null;
+    if (el && (el.tagName === 'INPUT' || el.tagName === 'TEXTAREA' || el.tagName === 'SELECT' || el.isContentEditable)) return;
       // Handle Tizen Return key (10009) specially
       if (e.keyCode === TIZEN_KEYS.BACK) {
         e.preventDefault();

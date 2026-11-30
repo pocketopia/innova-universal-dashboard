@@ -1,3 +1,4 @@
+import UniversalScrubPlayer from '../UniversalScrubPlayer';
 import React, { useState, useRef } from 'react';
 import { submitContent, updateContentStatus, fetchEcosystemContent } from '../../lib/apiClient';
 import DraftExitGuardModal from '../DraftExitGuardModal';
@@ -627,7 +628,7 @@ export default function HekticDashboard({ userNode, onBack, submissions, setSubm
               
               {formData.trailerPreview ? (
                 <div className="relative">
-                  <video 
+                  <video preload="metadata" 
                     src={formData.trailerPreview} 
                     className="w-full h-48 object-cover rounded-xl"
                     controls

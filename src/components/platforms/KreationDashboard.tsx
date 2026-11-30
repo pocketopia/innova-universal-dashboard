@@ -1,3 +1,4 @@
+import UniversalScrubPlayer from '../UniversalScrubPlayer';
 import React, { useState } from 'react';
 import { API_BASE_URL, submitGame, updateContentStatus, processEcosystemTransaction, fetchEcosystemContent } from '../../lib/apiClient';
 import DraftExitGuardModal from '../DraftExitGuardModal';
@@ -605,7 +606,7 @@ export default function KreationDashboard({ userNode, onBack, games, setGames }:
               </button>
             </div>
             <div className="aspect-video bg-black">
-              <video
+              <video preload="metadata"
                 src={selectedGame.videoUrl || ''}
                 poster={selectedGame.thumbnail}
                 autoPlay

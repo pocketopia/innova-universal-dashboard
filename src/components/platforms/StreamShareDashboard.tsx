@@ -1,3 +1,4 @@
+import UniversalScrubPlayer from '../UniversalScrubPlayer';
 import React, { useState, useRef, useEffect, useCallback } from 'react';
 import { API_BASE_URL, submitContent, fetchEcosystemContent } from '../../lib/apiClient';
 import DraftExitGuardModal from '../DraftExitGuardModal';
@@ -1532,15 +1533,7 @@ export default function StreamShareDashboard({ userNode, onBack }: StreamShareDa
         <div className="bg-slate-950 border border-emerald-500/30 rounded-2xl max-w-4xl w-full overflow-hidden shadow-2xl">
           <div className="aspect-video bg-black relative">
             {selectedProject.videoUrl ? (
-              <video
-                key={selectedProject.videoUrl}
-                src={selectedProject.videoUrl}
-                poster={selectedProject.thumbnail}
-                controls
-                autoPlay
-                playsInline
-                className="w-full h-full object-contain bg-black"
-              />
+              <UniversalScrubPlayer src={selectedProject.videoUrl} poster={selectedProject.thumbnail} accentColor="#eab308" />
             ) : (
               <div className="w-full h-full flex items-center justify-center text-slate-400 text-xs font-mono">
                 Stream URL missing

@@ -1,3 +1,4 @@
+import UniversalScrubPlayer from '../UniversalScrubPlayer';
 import { storeMediaFileInVault, resolveMediaVaultUrl, saveGlobalSubmission, getStoredGlobalSubmissions } from '../../lib/mediaVault';
 import React, { useState } from 'react';
 import { submitContent, updateContentStatus, fetchEcosystemContent } from '../../lib/apiClient';
@@ -1535,7 +1536,7 @@ export default function ArcHavenDashboard({ userNode, onBack, submissions, setSu
               </button>
             </div>
             <div className="aspect-video bg-black relative">
-              <video
+              <video preload="metadata"
                 src={previewSubmission.videoUrl || ''}
                 poster={previewSubmission.posterUrl}
                 controls

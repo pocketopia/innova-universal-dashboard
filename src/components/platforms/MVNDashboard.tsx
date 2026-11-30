@@ -1,3 +1,4 @@
+import UniversalScrubPlayer from '../UniversalScrubPlayer';
 import { resolveMediaVaultUrl, saveGlobalSubmission, getStoredGlobalSubmissions, uploadVideoAndEnsureFirstFrameThumbnail } from '../../lib/mediaVault';
 import { submitContent, fetchEcosystemContent } from '../../lib/apiClient';
 import DraftExitGuardModal from '../DraftExitGuardModal';
@@ -352,14 +353,7 @@ export default function MVNDashboard({ userNode, onBack, submissions, setSubmiss
               </button>
             </div>
             <div className="aspect-video bg-black relative">
-              <video
-                src={previewVideo.videoUrl || resolvedVideoUrl || ''}
-                poster={previewVideo.thumbnail}
-                controls
-                autoPlay
-                playsInline
-                className="w-full h-full object-contain"
-              />
+              <UniversalScrubPlayer src={previewVideo.videoUrl || resolvedVideoUrl || ''} poster={previewVideo.thumbnail} accentColor="#ef4444" />
             </div>
             <div className="p-4 border-t border-white/10 flex items-center justify-between text-xs text-slate-400">
               <span>Submitted: {previewVideo.submittedAt || 'Verified Master'}</span>
