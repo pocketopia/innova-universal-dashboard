@@ -137,3 +137,17 @@ export function registerAccountWithPioneerCutoff(rawHandle: string, hardwareFp?:
 
   return record;
 }
+
+export function checkPioneerLifetimeStatus(handle?: string): { isLifetimeFree: boolean; accountNumber: number } {
+  const clean = String(handle || '@TICKER').trim().toUpperCase();
+  const norm = clean.startsWith('@') ? clean : '@' + clean;
+  if (norm === '@TICKER' || norm === '@TICKERTWIZTED') {
+    return { isLifetimeFree: true, accountNumber: 1 };
+  }
+  const list = sanitizeAndRestorePioneerRegistry();
+  const found = list.find((r) => r.handle.toUpperCase() === norm);
+  if (found) {
+    return { isLifetimeFree: Boolean(found.isLifetimeFree), accountNumber: found.accountNumber };
+  }
+  return { isLifetimeFree: list.length < PIONEER_LIFETIME_CAP, accountNumber: list.length + 1 };
+}

@@ -2,6 +2,7 @@ import UniversalScrubPlayer from '../UniversalScrubPlayer';
 import React, { useState, useRef, useEffect, useCallback } from 'react';
 import { API_BASE_URL, submitContent, fetchEcosystemContent } from '../../lib/apiClient';
 import { markTelegramRead } from '../../lib/innovaTelegramDb';
+import { checkPioneerLifetimeStatus, PIONEER_LIFETIME_CAP } from '../../lib/pioneerLifetimeRegistry';
 import DraftExitGuardModal from '../DraftExitGuardModal';
 import {
   savePlatformDraftMeta,
@@ -161,6 +162,7 @@ export default function StreamShareDashboard({ userNode, onBack }: StreamShareDa
   const [uploadMBText, setUploadMBText] = useState('');
   const [uploadLogs, setUploadLogs] = useState<string[]>([]);
   const [uploadError, setUploadError] = useState<string | null>(null);
+  const [showStoragePaywallModal, setShowStoragePaywallModal] = useState(false);
   const [deliveredProject, setDeliveredProject] = useState<StreamShareProject | null>(null);
   const isSubmittingRef = useRef(false);
 
@@ -650,6 +652,16 @@ export default function StreamShareDashboard({ userNode, onBack }: StreamShareDa
       }).catch(() => {});
     });
   }, [activeTab, creatorMsgChannel, activeChatPeer, viewMode, cloudMessages, myHandle]);
+
+  const pioneerStatus = checkPioneerLifetimeStatus(myHandle);
+  const hasLifetimeMaxSpace = pioneerStatus.isLifetimeFree || myHandle === '@TICKER';
+  const freeQuotaBytes = 1024 * 1024 * 1024; // 1.00 GB free starter vault
+  const usedVaultBytes = liveProjects.reduce((acc, proj) => {
+    const rawSize = Number((proj as any).fileSizeBytes || 0);
+    return acc + (Number.isFinite(rawSize) && rawSize > 0 ? rawSize : 0);
+  }, 0);
+  const incomingFileBytes = formData.videoFile ? formData.videoFile.size : 0;
+  const wouldExceedFreeQuota = !hasLifetimeMaxSpace && (usedVaultBytes + incomingFileBytes > freeQuotaBytes);
 
   const totalUnreadCount = viewMode === 'client' ? (goldenUnreadCount + dashMsgCount) : (goldenUnreadCount + dashMsgCount);
 
@@ -1799,6 +1811,52 @@ export default function StreamShareDashboard({ userNode, onBack }: StreamShareDa
       </div>
 
       {renderProjectDetailModal()}
+      {showStoragePaywallModal && (
+        <div className="fixed inset-0 z-50 bg-black/85 backdrop-blur-md flex items-center justify-center p-4">
+          <div className="bg-slate-950 border-2 border-amber-400 rounded-2xl max-w-lg w-full p-6 space-y-5 shadow-[0_0_40px_rgba(251,191,36,0.3)]">
+            <div className="flex items-center justify-between border-b border-white/10 pb-3">
+              <span className="text-xs font-mono uppercase tracking-widest text-amber-400 font-bold">
+                Creator Vault Subscription Required
+              </span>
+              <button
+                type="button"
+                onClick={() => setShowStoragePaywallModal(false)}
+                className="text-xs font-mono text-slate-400 hover:text-white cursor-pointer"
+              >
+                Close
+              </button>
+            </div>
+            <h3 className="text-xl font-bold text-white">Free 1.00 GB Creator Vault Full</h3>
+            <p className="text-xs text-slate-300 leading-relaxed">
+              The <strong className="text-amber-400">first {PIONEER_LIFETIME_CAP} registered creators</strong> automatically receive <strong className="text-emerald-400">Lifetime Max Vault Space</strong>. Creator accounts beyond the first {PIONEER_LIFETIME_CAP} can unlock expanded StreamShare cloud vault tiers below.
+            </p>
+            <div className="p-4 rounded-xl bg-white/[0.03] border border-white/10 text-xs font-mono space-y-1.5">
+              <div className="text-amber-400 font-bold">• Pro Creator Vault (100 GB) — $14.99 / month</div>
+              <div className="text-emerald-400 font-bold">• Sovereign Studio Vault (1 TB) — $29.99 / month</div>
+              <div className="text-slate-400">• First {PIONEER_LIFETIME_CAP} Pioneer Accounts: Lifetime Max Space Included</div>
+            </div>
+            <div className="flex items-center justify-end gap-3">
+              <button
+                type="button"
+                onClick={() => setShowStoragePaywallModal(false)}
+                className="px-4 py-2 rounded-lg bg-white/10 hover:bg-white/20 text-xs font-mono text-white cursor-pointer"
+              >
+                Dismiss
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setShowStoragePaywallModal(false);
+                  onNavigateToTab?.('wallet');
+                }}
+                className="px-4 py-2 rounded-lg bg-amber-400 hover:bg-amber-300 text-black text-xs font-mono font-black uppercase cursor-pointer shadow-[0_0_20px_rgba(251,191,36,0.4)]"
+              >
+                Upgrade Subscription &rarr;
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
       <DraftExitGuardModal
         open={showExitGuard}
         tenant="StreamShare"
