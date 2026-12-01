@@ -1,6 +1,7 @@
 import UniversalScrubPlayer from '../UniversalScrubPlayer';
 import React, { useState, useRef } from 'react';
 import { submitContent, updateContentStatus, fetchEcosystemContent } from '../../lib/apiClient';
+import { checkPioneerLifetimeStatus, PIONEER_LIFETIME_CAP } from '../../lib/pioneerLifetimeRegistry';
 import DraftExitGuardModal from '../DraftExitGuardModal';
 import {
   savePlatformDraftMeta,
@@ -120,6 +121,10 @@ export default function HekticDashboard({ userNode, onBack, submissions, setSubm
   const mediaInputRef = useRef<HTMLInputElement>(null);
   const [previewBroadcast, setPreviewBroadcast] = useState<HekticSubmission | null>(null);
   const [isUploadingBroadcast, setIsUploadingBroadcast] = useState(false);
+  const [hekUploadPct, setHekUploadPct] = useState<number>(0);
+  const [hekUploadMbText, setHekUploadMbText] = useState<string>('');
+  const [hekUploadError, setHekUploadError] = useState<string>('');
+  const [showHekPaywall, setShowHekPaywall] = useState<boolean>(false);
   const [showExitGuard, setShowExitGuard] = useState(false);
 
   const hasUnsavedDraft = Boolean(
@@ -285,71 +290,111 @@ export default function HekticDashboard({ userNode, onBack, submissions, setSubm
 
   const handleSubmitToRegistry = async () => {
     if (isUploadingBroadcast) return;
+    const activeHandle = userNode?.handle || localStorage.getItem('innova-username') || '@TICKER';
+    const pioneer = checkPioneerLifetimeStatus(activeHandle);
+    const freeCap = 1024 * 1024 * 1024;
+    const incomingBytes =
+      (formData.mediaFile?.size || 0) + (formData.trailerFile?.size || 0) + (formData.bannerFile?.size || 0);
+    if (!pioneer.isLifetimeFree && incomingBytes > freeCap) {
+      setShowHekPaywall(true);
+      setHekUploadError(`Free 1.00 GB Creator Vault limit reached (First ${PIONEER_LIFETIME_CAP} Pioneer accounts receive Lifetime Max Space).`);
+      return;
+    }
+
     setIsUploadingBroadcast(true);
-    const generatedId = "HEK-" + Date.now().toString().slice(-6);
+    setHekUploadError('');
+    setHekUploadPct(0);
+    setHekUploadMbText('');
+    const generatedId = 'HEK-' + Date.now().toString().slice(-6);
+
     try {
       const explicitBanner = formData.bannerFile
         ? await uploadOrResolveProductionMedia('HekticTV', '', formData.bannerFile)
         : '';
-      const trailerCloudUrl = formData.trailerFile && formData.mediaFile
-        ? await uploadOrResolveProductionMedia('HekticTV', '', formData.trailerFile)
-        : '';
-      const { videoUrl, thumbnailUrl } = await uploadVideoAndEnsureFirstFrameThumbnail(
+      const trailerCloudUrl =
+        formData.trailerFile && formData.mediaFile
+          ? await uploadOrResolveProductionMedia('HekticTV', '', formData.trailerFile)
+          : '';
+
+      const { videoUrl, thumbnailUrl, durationLabel } = await uploadVideoAndEnsureFirstFrameThumbnail(
         'HekticTV',
         (formData as any).videoUrlInput || '',
         formData.mediaFile || formData.trailerFile,
-        explicitBanner
+        explicitBanner,
+        (pct, upMB, totMB) => {
+          setHekUploadPct(pct);
+          setHekUploadMbText(`${upMB} MB / ${totMB} MB`);
+        }
       );
+
       if (!videoUrl) {
-        alert('Attach a real episode MP4/MOV file before submitting to Hektic TV.');
+        setHekUploadError('Attach a real episode MP4 or MOV file before transmitting to Hektic TV.');
         setIsUploadingBroadcast(false);
         return;
       }
+
       const thumbnail = explicitBanner || thumbnailUrl;
       const initialStatus = isAdmin ? 'approved' : 'pending';
       const payload = {
         id: generatedId,
         tenant: 'HekticTV',
-        title: formData.title,
+        title: formData.title.trim(),
         genre: formData.category,
         category: formData.category,
-        creator: userNode?.handle || '@TICKER',
-        synopsis: formData.synopsis || 'Live Hektic Nation transmission.',
-        description: formData.synopsis || 'Live Hektic Nation transmission.',
+        creator: activeHandle,
+        duration: durationLabel || 'HD EPISODE',
+        synopsis: formData.synopsis.trim() || `Official ${formData.category} broadcast on Hektic TV.`,
+        description: formData.synopsis.trim() || `Official ${formData.category} broadcast on Hektic TV.`,
         tags: formData.tags,
         thumbnail,
         posterUrl: thumbnail,
         trailerUrl: trailerCloudUrl || videoUrl,
         videoUrl,
-        status: initialStatus
+        fileSizeBytes: incomingBytes,
+        status: initialStatus,
       };
-      await submitContent(payload);
-      saveGlobalSubmission({ id: generatedId, tenant: 'HekticTV', type: 'video', title: formData.title, creator: userNode.handle, genre: formData.category, synopsis: formData.synopsis, status: initialStatus, submittedAt: new Date().toISOString(), thumbnail, videoUrl });
-    } catch {
-      // Offline / standalone fallback: persist locally in dashboard state
-    }
 
-    const newSubmission: HekticSubmission = {
-      id: generatedId,
-      title: formData.title,
-      status: (initialStatus === 'approved' ? 'live' : 'pending') as any,
-      submittedBy: userNode.handle,
-      submittedAt: new Date().toISOString(),
-      category: formData.category,
-      thumbnail,
-      videoUrl
-    };
-    setSubmissions((prev: HekticSubmission[]) => [
-      newSubmission,
-      ...(Array.isArray(prev) && prev.length > 0 ? prev : VERIFIED_HEKTIC_BROADCASTS)
-    ]);
-    await clearPlatformDraft('HekticTV');
+      await submitContent(payload);
+      saveGlobalSubmission({
+        id: generatedId,
+        tenant: 'HekticTV',
+        type: 'video',
+        title: formData.title.trim(),
+        creator: activeHandle,
+        genre: formData.category,
+        synopsis: payload.synopsis,
+        status: initialStatus,
+        submittedAt: new Date().toISOString(),
+        thumbnail,
+        posterUrl: thumbnail,
+        videoUrl,
+      });
+
+      const newSubmission: HekticSubmission = {
+        id: generatedId,
+        title: formData.title.trim(),
+        status: (initialStatus === 'approved' ? 'live' : 'pending') as any,
+        submittedBy: activeHandle,
+        submittedAt: new Date().toISOString(),
+        category: formData.category,
+        thumbnail,
+        videoUrl,
+      };
+      setSubmissions((prev: HekticSubmission[]) => [
+        newSubmission,
+        ...(Array.isArray(prev) ? prev.filter((x) => x.id !== generatedId) : []),
+      ]);
+      await clearPlatformDraft('HekticTV');
       setIsUploadingBroadcast(false);
       setFormData(initialFormData);
-    setIngestStep(1);
-    setCheckResult(null);
-    setCheckLogs([]);
-    setActiveTab('dashboard');
+      setIngestStep(1);
+      setCheckResult(null);
+      setCheckLogs([]);
+      setActiveTab('dashboard');
+    } catch (err: any) {
+      setHekUploadError(`Cloud Upload Error: ${err?.message || 'Check network connection and try again.'}`);
+      setIsUploadingBroadcast(false);
+    }
   };
 
   const handleApproveSubmission = async (id: string) => {
@@ -621,7 +666,7 @@ export default function HekticDashboard({ userNode, onBack, submissions, setSubm
               <input
                 ref={trailerInputRef}
                 type="file"
-                accept="video/*"
+                accept="video/mp4,video/quicktime,video/*,.mp4,.mov"
                 className="hidden"
                 onChange={(e) => handleFileChange('trailerFile', e.target.files?.[0] || null)}
               />
@@ -678,7 +723,7 @@ export default function HekticDashboard({ userNode, onBack, submissions, setSubm
               <input
                 ref={mediaInputRef}
                 type="file"
-                accept="video/*"
+                accept="video/mp4,video/quicktime,video/*,.mp4,.mov"
                 className="hidden"
                 onChange={(e) => handleFileChange('mediaFile', e.target.files?.[0] || null)}
               />
@@ -728,7 +773,7 @@ export default function HekticDashboard({ userNode, onBack, submissions, setSubm
         </button>
         <button
           onClick={() => setIngestStep(3)}
-          disabled={!formData.bannerFile || !formData.mediaFile}
+          disabled={!formData.mediaFile}
           className="cursor-pointer bg-indigo-500 hover:bg-indigo-400 disabled:bg-slate-700 disabled:text-slate-500 text-white px-6 py-3 rounded-xl text-xs font-bold flex items-center gap-2 transition"
         >
           NEXT: AI COMPLIANCE SCAN
@@ -834,13 +879,42 @@ export default function HekticDashboard({ userNode, onBack, submissions, setSubm
           BACK
         </button>
         {checkResult === 'passed' && (
-          <button
-            onClick={handleSubmitToRegistry}
-            className="cursor-pointer bg-gradient-to-r from-indigo-500 to-violet-600 hover:from-indigo-400 hover:to-violet-500 text-white px-8 py-4 rounded-xl text-sm font-bold flex items-center gap-3 transition shadow-lg shadow-indigo-500/25"
-          >
-            <Zap className="w-5 h-5" />
-            TRANSMIT FEATURE DISPATCH TO CORES
-          </button>
+          <div className="flex flex-col items-end gap-3 flex-1 ml-4">
+            {isUploadingBroadcast && (
+              <div className="w-full max-w-md p-3.5 rounded-xl bg-black/90 border-2 border-red-600 space-y-2 shadow-[0_0_25px_rgba(220,38,38,0.3)]">
+                <div className="flex items-center justify-between text-xs font-mono">
+                  <span className="text-red-400 font-black uppercase tracking-wider">
+                    {hekUploadPct < 5 ? 'Extracting Bright Frame Poster...' : `Uploading Master (${hekUploadPct}%)`}
+                  </span>
+                  <span className="text-white font-bold">{hekUploadMbText || `${hekUploadPct}%`}</span>
+                </div>
+                <div className="w-full h-2.5 bg-slate-900 rounded-full overflow-hidden border border-red-500/40">
+                  <div
+                    className="h-full bg-gradient-to-r from-red-600 to-amber-500 transition-all duration-200"
+                    style={{ width: `${Math.max(6, hekUploadPct)}%` }}
+                  />
+                </div>
+              </div>
+            )}
+            {hekUploadError && (
+              <p className="text-xs font-mono text-red-400 font-bold bg-red-950/60 border border-red-500/50 px-3 py-2 rounded-lg">
+                {hekUploadError}
+              </p>
+            )}
+            {showHekPaywall && (
+              <p className="text-xs font-mono text-amber-300 bg-black/80 border border-amber-500/40 px-3 py-2 rounded-lg">
+                Upgrade Creator Cloud Storage in Wallet &amp; Bank (First {PIONEER_LIFETIME_CAP} Pioneers receive Lifetime Max Space).
+              </p>
+            )}
+            <button
+              onClick={handleSubmitToRegistry}
+              disabled={isUploadingBroadcast}
+              className="cursor-pointer bg-gradient-to-r from-red-600 to-rose-700 hover:from-red-500 hover:to-rose-600 disabled:opacity-50 text-white px-6 py-3 rounded-xl text-xs font-black uppercase tracking-wider flex items-center gap-2 border-2 border-red-400/50 shadow-[0_0_25px_rgba(220,38,38,0.35)]"
+            >
+              <Zap className="w-5 h-5" />
+              {isUploadingBroadcast ? `TRANSMITTING (${hekUploadPct}%)...` : 'TRANSMIT FEATURE DISPATCH TO CORES'}
+            </button>
+          </div>
         )}
       </div>
     </div>
@@ -899,7 +973,7 @@ export default function HekticDashboard({ userNode, onBack, submissions, setSubm
             <Eye className="w-8 h-8 text-indigo-400" />
             <div>
               <p className="text-[10px] text-slate-400 uppercase tracking-wider font-bold">Total Views</p>
-              <p className="text-xl font-black text-white">24,582</p>
+              <p className="text-xl font-black text-white">{submissions.reduce((acc: number, s: any) => acc + (Number(s.viewers) || 0), 0)}</p>
             </div>
           </div>
         </div>
@@ -908,7 +982,7 @@ export default function HekticDashboard({ userNode, onBack, submissions, setSubm
             <Clock className="w-8 h-8 text-violet-400" />
             <div>
               <p className="text-[10px] text-slate-400 uppercase tracking-wider font-bold">Watch Time</p>
-              <p className="text-xl font-black text-white">1,247h</p>
+              <p className="text-xl font-black text-white">{submissions.filter((s: any) => s.status === "live" || s.status === "approved").length} LIVE</p>
             </div>
           </div>
         </div>
@@ -917,7 +991,7 @@ export default function HekticDashboard({ userNode, onBack, submissions, setSubm
             <Users className="w-8 h-8 text-emerald-400" />
             <div>
               <p className="text-[10px] text-slate-400 uppercase tracking-wider font-bold">Avg. Viewers</p>
-              <p className="text-xl font-black text-white">342</p>
+              <p className="text-xl font-black text-white">{submissions.length} TOTAL</p>
             </div>
           </div>
         </div>
