@@ -1,6 +1,7 @@
 import UniversalScrubPlayer from '../UniversalScrubPlayer';
 import { resolveMediaVaultUrl, saveGlobalSubmission, getStoredGlobalSubmissions, uploadVideoAndEnsureFirstFrameThumbnail } from '../../lib/mediaVault';
 import { submitContent, fetchEcosystemContent } from '../../lib/apiClient';
+import { checkPioneerLifetimeStatus, PIONEER_LIFETIME_CAP } from '../../lib/pioneerLifetimeRegistry';
 import DraftExitGuardModal from '../DraftExitGuardModal';
 import {
   savePlatformDraftMeta,
@@ -58,6 +59,9 @@ export default function MVNDashboard({ userNode, onBack, submissions, setSubmiss
   const [uploadVideoFile, setUploadVideoFile] = useState<File | null>(null);
   const [uploadVideoUrlInput, setUploadVideoUrlInput] = useState('');
   const [isUploading, setIsUploading] = useState(false);
+  const [mvnUploadPct, setMvnUploadPct] = useState<number>(0);
+  const [mvnUploadMbText, setMvnUploadMbText] = useState<string>('');
+  const [showMvnPaywall, setShowMvnPaywall] = useState<boolean>(false);
   const [uploadSuccessMsg, setUploadSuccessMsg] = useState('');
   const [remoteMvnList, setRemoteMvnList] = useState<MusicVideoSubmission[]>([]);
   const [showExitGuard, setShowExitGuard] = useState(false);
@@ -126,6 +130,18 @@ export default function MVNDashboard({ userNode, onBack, submissions, setSubmiss
   }, [previewVideo]);
 
   const handleMvnUploadSubmit = async (e: React.FormEvent) => {
+    const activeHandle = localStorage.getItem('innova-username') || '@TICKER';
+    const pioneer = checkPioneerLifetimeStatus(activeHandle);
+    const freeCap = 1024 * 1024 * 1024;
+    const incomingBytes = uploadVideoFile ? uploadVideoFile.size : 0;
+    if (!pioneer.isLifetimeFree && incomingBytes > freeCap) {
+      e.preventDefault();
+      setShowMvnPaywall(true);
+      setUploadSuccessMsg(`Free 1.00 GB Artist Vault limit reached (First ${PIONEER_LIFETIME_CAP} Pioneer artists get Lifetime Max Space).`);
+      return;
+    }
+    setMvnUploadPct(0);
+    setMvnUploadMbText('');
     e.preventDefault();
     if (!uploadTitle.trim() || !uploadArtist.trim()) return;
     setIsUploading(true);
@@ -448,6 +464,30 @@ export default function MVNDashboard({ userNode, onBack, submissions, setSubmiss
                 />
               </div>
 
+              {isUploading && (
+                <div className="p-3.5 rounded-xl bg-black/80 border-2 border-red-600/60 space-y-2 shadow-[0_0_20px_rgba(220,38,38,0.25)]">
+                  <div className="flex items-center justify-between text-xs font-mono">
+                    <span className="text-red-400 font-bold uppercase tracking-wider">
+                      {mvnUploadPct < 5 ? 'Extracting Bright Frame Poster...' : `Uploading Master to MVN CDN (${mvnUploadPct}%)`}
+                    </span>
+                    <span className="text-white font-bold">{mvnUploadMbText || `${mvnUploadPct}%`}</span>
+                  </div>
+                  <div className="w-full h-2.5 bg-zinc-900 rounded-full overflow-hidden border border-red-500/30">
+                    <div
+                      className="h-full bg-gradient-to-r from-red-600 to-red-400 transition-all duration-200"
+                      style={{ width: `${Math.max(6, mvnUploadPct)}%` }}
+                    />
+                  </div>
+                </div>
+              )}
+              {showMvnPaywall && (
+                <div className="p-4 rounded-xl bg-zinc-950 border-2 border-red-600 space-y-2 text-xs font-mono">
+                  <div className="text-red-500 font-black uppercase">Artist Vault Subscription Required</div>
+                  <p className="text-zinc-300">
+                    The first {PIONEER_LIFETIME_CAP} Pioneer accounts receive Lifetime Max Artist Vault Space automatically. Upgrade your Innova Creator Pass in Wallet &amp; Bank to upload larger masters.
+                  </p>
+                </div>
+              )}
               {uploadSuccessMsg && (
                 <div className="p-3 rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-xs text-emerald-300">
                   {uploadSuccessMsg}
