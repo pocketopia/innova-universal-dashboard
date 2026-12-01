@@ -694,56 +694,35 @@ export default function StreamShareDashboard({ userNode, onBack }: StreamShareDa
         </div>
       </div>
 
-      <div className="glass-panel-emerald rounded-xl p-5 border border-emerald-500/15">
-        <h4 className="font-cyber text-xs font-bold tracking-wider text-slate-300 mb-3 uppercase flex items-center gap-2">
-          <Key className="w-4 h-4 text-emerald-400" />
-          Open Delivery with 6-Character Handshake Code
-        </h4>
-        <div className="flex gap-3">
+      <div className="glass-panel-emerald rounded-xl p-4 border-2 border-emerald-500/40 flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div className="space-y-1">
+          <h4 className="font-cyber text-xs font-black tracking-wider text-emerald-400 uppercase flex items-center gap-2">
+            <ShieldCheck className="w-4 h-4 text-emerald-400" />
+            Direct @USER.NAME Node Routing Active • Friend &amp; Family Share Passes
+          </h4>
+          <p className="text-xs text-slate-300">
+            Deliveries route straight to your client&apos;s hardware-bonded <strong className="text-white">@NODE</strong> vault automatically — no unlock code needed. Each film includes an optional <strong className="text-emerald-400">6-Character Friend Share Pass</strong> below so clients can share highlights with friends &amp; family.
+          </p>
+        </div>
+        <div className="flex items-center gap-2 self-start md:self-auto">
           <input
             type="text"
             value={handshakeCode}
             onChange={(e) => setHandshakeCode(e.target.value.toUpperCase())}
-            placeholder="ENTER 6-CHARACTER HANDSHAKE CODE"
+            placeholder="TEST FRIEND PASS"
             maxLength={6}
-            className="flex-1 bg-slate-900/80 text-white rounded-xl border border-white/10 p-3 font-mono text-sm tracking-widest uppercase focus:outline-none focus:border-emerald-400"
+            className="w-40 bg-slate-950 text-white rounded-lg border border-emerald-500/40 px-3 py-2 font-mono text-xs tracking-widest uppercase outline-none focus:border-emerald-400"
           />
           <button
             onClick={handleConnectWithCode}
             disabled={handshakeCode.trim().length !== 6}
-            className="cursor-pointer bg-emerald-500 hover:bg-emerald-400 disabled:bg-slate-800 disabled:text-slate-500 text-black font-black px-6 py-3 rounded-xl text-xs flex items-center gap-2"
+            className="cursor-pointer bg-emerald-500 hover:bg-emerald-400 disabled:bg-slate-800 disabled:text-slate-500 text-slate-950 px-3.5 py-2 rounded-lg font-mono font-black text-xs uppercase tracking-wider"
           >
-            <Lock className="w-4 h-4" />
-            CONNECT
+            Preview Pass
           </button>
         </div>
-        {handshakeLookupMsg && <p className="text-xs font-mono text-emerald-400 mt-3">{handshakeLookupMsg}</p>}
-        {connectedProjects.length > 0 && (
-          <div className="mt-3 space-y-2">
-            {connectedProjects.map((p) => (
-              <div key={p.id} className="flex items-center gap-4 p-3 bg-emerald-500/10 rounded-xl border border-emerald-500/30">
-                {p.thumbnail ? (
-                  <img src={p.thumbnail} alt={p.title} className="w-16 h-10 rounded-lg object-cover border border-white/10" />
-                ) : (
-                  <div className="w-16 h-10 rounded-lg bg-emerald-500/20 flex items-center justify-center">
-                    <Film className="w-5 h-5 text-emerald-400" />
-                  </div>
-                )}
-                <div className="flex-1 min-w-0">
-                  <p className="font-bold text-white text-sm truncate">{p.title}</p>
-                  <p className="text-[10px] text-slate-300 font-mono">{p.id} • Client {p.clientHandle} • {p.duration}</p>
-                </div>
-                <button
-                  onClick={() => setSelectedProject(p)}
-                  className="cursor-pointer bg-emerald-500 text-black font-black px-4 py-2 rounded-lg text-xs hover:bg-emerald-400 flex items-center gap-1.5"
-                >
-                  <Play className="w-3.5 h-3.5 fill-current" /> WATCH
-                </button>
-              </div>
-            ))}
-          </div>
-        )}
       </div>
+      {handshakeLookupMsg && <p className="text-xs font-mono text-emerald-400">{handshakeLookupMsg}</p>}
 
       <div className="glass-panel-emerald rounded-xl border border-emerald-500/15 overflow-hidden">
         <table className="w-full text-left">
@@ -751,7 +730,7 @@ export default function StreamShareDashboard({ userNode, onBack }: StreamShareDa
             <tr className="border-b border-white/10 bg-slate-900/60">
               <th className="p-4 text-[10px] text-slate-400 uppercase font-bold tracking-wider">Project &amp; Frame-1 Thumb</th>
               <th className="p-4 text-[10px] text-slate-400 uppercase font-bold tracking-wider">Client Node</th>
-              <th className="p-4 text-[10px] text-slate-400 uppercase font-bold tracking-wider">Handshake</th>
+              <th className="p-4 text-[10px] text-emerald-400 uppercase font-bold tracking-wider">Friend Share Pass</th>
               <th className="p-4 text-[10px] text-slate-400 uppercase font-bold tracking-wider">Delivered</th>
               <th className="p-4 text-[10px] text-slate-400 uppercase font-bold tracking-wider">Status</th>
               <th className="p-4 text-[10px] text-slate-400 uppercase font-bold tracking-wider text-right">Actions</th>
