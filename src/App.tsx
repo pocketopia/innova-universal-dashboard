@@ -92,7 +92,7 @@ export default function App() {
   useEffect(() => {
     const syncTg = () => setTelegramUnread(loadTelegramMessages().filter(m => !m.trashed && !m.read).length);
     syncTelegramWithMasterBrain();
-    const cloudTgTimer = setInterval(() => syncTelegramWithMasterBrain(), 5000);
+    const cloudTgTimer = setInterval(() => { if (!document.hidden && !(window as any).__INNOVA_UPLOAD_ACTIVE) syncTelegramWithMasterBrain(); }, 60000);
     window.addEventListener('storage', syncTg);
     window.addEventListener('innova-telegram-updated', syncTg);
     let bc: BroadcastChannel | null = null;

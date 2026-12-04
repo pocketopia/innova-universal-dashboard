@@ -1,3 +1,4 @@
+const __INNOVA_FILE_URL_CACHE = new Map<string, string>();
 // Real Cloud Media Uploader + First-Frame Video Thumbnail Extractor + Global Progress Telemetry
 
 const SUBMISSIONS_KEY = 'innova-global-media-submissions-v1';
@@ -292,6 +293,31 @@ export const uploadOrResolveProductionMedia = async (
   file?: File | null,
   onProgress?: (percent: number, uploadedMB: string, totalMB: string) => void
 ): Promise<string> => {
+  if (file) {
+    if (file.size === 0) {
+      throw new Error(`File "${file.name}" is 0 bytes (if stored in iCloud Drive, download it locally in Finder first).`);
+    }
+    const fKey = `${tenant}:${file.name}:${file.size}:${file.lastModified}`;
+    const cached = __INNOVA_FILE_URL_CACHE.get(fKey) || (typeof sessionStorage !== 'undefined' ? sessionStorage.getItem('innova_up_' + fKey) : null);
+    if (cached && cached.startsWith('https://')) {
+      if (onProgress) {
+        const tot = (file.size / (1024 * 1024)).toFixed(1);
+        onProgress(100, tot, tot);
+      }
+      return cached;
+    }
+    if (typeof window !== 'undefined') (window as any).__INNOVA_UPLOAD_ACTIVE = true;
+    try {
+      const uploadedUrl = await uploadFileToCloudWithProgress(file, tenant, onProgress);
+      if (uploadedUrl && uploadedUrl.startsWith('https://')) {
+        __INNOVA_FILE_URL_CACHE.set(fKey, uploadedUrl);
+        try { sessionStorage.setItem('innova_up_' + fKey, uploadedUrl); } catch {}
+      }
+      return uploadedUrl;
+    } finally {
+      if (typeof window !== 'undefined') (window as any).__INNOVA_UPLOAD_ACTIVE = false;
+    }
+  }
   const trimmedUrl = String(directHttpsUrl || '').trim();
   if (trimmedUrl) {
     if (/test-streams\.mux\.dev|ForBiggerBlazes|TearsOfSteel|BigBuckBunny/i.test(trimmedUrl)) {

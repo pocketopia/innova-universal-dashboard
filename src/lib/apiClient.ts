@@ -7,6 +7,18 @@ const getApiUrl = () => {
   return trimmed.endsWith('/api') ? trimmed : `${trimmed}/api`;
 };
 
+
+async function fetchWithRateLimitRetry(input: RequestInfo | URL, init?: RequestInit, retries = 4): Promise<Response> {
+  for (let attempt = 0; attempt <= retries; attempt++) {
+    const res = await fetch(input, init);
+    if (res.status !== 429 && res.status !== 502 && res.status !== 503) return res;
+    if (attempt === retries) return res;
+    const waitMs = 2500 * Math.pow(2, attempt);
+    await new Promise((r) => setTimeout(r, waitMs));
+  }
+  return fetch(input, init);
+}
+
 export const API_BASE_URL = getApiUrl();
 
 let cachedCryptoSignature: {
@@ -293,7 +305,7 @@ export const submitContent = async (payload: any) => {
   if (!session.walletAddress) localStorage.setItem('innova-wallet-address', wallet);
   if (!session.hardwareSignature) localStorage.setItem('innova-hardware-sig', hwSig);
 
-  const response = await fetch(`${API_BASE_URL}/content`, {
+  const response = await fetchWithRateLimitRetry(`${API_BASE_URL}/content`, {
     method: 'POST',
     headers: {
       'Content-Type': 'application/json',

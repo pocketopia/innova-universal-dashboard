@@ -286,7 +286,7 @@ export const subscribeToCrossDeviceBondSync = (
   };
 
   pollRelay();
-  const pollTimer = window.setInterval(pollRelay, 3000);
+  const pollTimer = window.setInterval(() => { if (typeof document === 'undefined' || (!document.hidden && !(window as any).__INNOVA_UPLOAD_ACTIVE)) pollRelay(); }, 60000);
 
   let es: EventSource | null = null;
   try {

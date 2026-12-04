@@ -345,7 +345,7 @@ export default function StreamShareDashboard({ userNode, onBack }: StreamShareDa
 
   useEffect(() => {
     fetchMessages();
-    const timer = setInterval(fetchMessages, 4000);
+    const timer = setInterval(() => { if (!document.hidden && !(window as any).__INNOVA_UPLOAD_ACTIVE) fetchMessages(); }, 45000);
     return () => clearInterval(timer);
   }, [fetchMessages]);
 
