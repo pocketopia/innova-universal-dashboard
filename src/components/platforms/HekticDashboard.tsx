@@ -1,3 +1,4 @@
+import { ProductionInspectorModal } from '../ProductionInspectorModal';
 import UniversalScrubPlayer from '../UniversalScrubPlayer';
 import React, { useState, useRef } from 'react';
 import { submitContent, updateContentStatus, fetchEcosystemContent } from '../../lib/apiClient';
@@ -273,6 +274,7 @@ export default function HekticDashboard({ userNode, onBack, submissions, setSubm
           viewers: x.views || 0,
           thumbnail: x.posterUrl || x.thumbnail || '',
           videoUrl: x.videoUrl || '',
+          ...x,
         })));
       }
     }).catch(() => {});
@@ -2250,44 +2252,13 @@ export default function HekticDashboard({ userNode, onBack, submissions, setSubm
         </div>
       </div>
 
-      {/* Inline Video Preview Modal */}
-      {previewBroadcast && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/90 backdrop-blur-md">
-          <div className="bg-[#0a0a0f] border border-red-600/30 rounded-2xl w-full max-w-3xl overflow-hidden shadow-2xl">
-            <div className="p-4 border-b border-white/10 flex items-center justify-between">
-              <div>
-                <h3 className="text-base font-black text-white">{previewBroadcast.title}</h3>
-                <p className="text-xs text-red-400">
-                  {previewBroadcast.submittedBy} • {previewBroadcast.category}
-                </p>
-              </div>
-              <button
-                onClick={() => setPreviewBroadcast(null)}
-                className="p-2 rounded-lg bg-white/5 hover:bg-white/10 text-slate-400 hover:text-white transition"
-              >
-                <X className="w-4 h-4" />
-              </button>
-            </div>
-            <div className="aspect-video bg-black relative">
-              <video
-                src={previewBroadcast.videoUrl || ''}
-                poster={previewBroadcast.thumbnail}
-                controls
-                autoPlay
-                playsInline
-                className="w-full h-full object-contain"
-              />
-            </div>
-            <div className="p-4 border-t border-white/10 flex items-center justify-between text-xs text-slate-400">
-              <span>Viewers: {(previewBroadcast.viewers || 0).toLocaleString()}</span>
-              <span className={`px-3 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider border ${getStatusColor(previewBroadcast.status)}`}>
-                {String(previewBroadcast.status || 'live').replace('_', ' ')}
-              </span>
-            </div>
-          </div>
-        </div>
-      )}
-    
+      <ProductionInspectorModal
+        open={Boolean(previewBroadcast)}
+        platform="HekticTV"
+        production={previewBroadcast}
+        onClose={() => setPreviewBroadcast(null)}
+      />
+
       <DraftExitGuardModal
         open={showExitGuard}
         tenant="HekticTV"

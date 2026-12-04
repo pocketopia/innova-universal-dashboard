@@ -1,3 +1,4 @@
+import { ProductionInspectorModal } from '../ProductionInspectorModal';
 import UniversalScrubPlayer from '../UniversalScrubPlayer';
 import { resolveMediaVaultUrl, saveGlobalSubmission, getStoredGlobalSubmissions, uploadVideoAndEnsureFirstFrameThumbnail } from '../../lib/mediaVault';
 import { submitContent, fetchEcosystemContent } from '../../lib/apiClient';
@@ -349,172 +350,13 @@ export default function MVNDashboard({ userNode, onBack, submissions, setSubmiss
         </div>
       </div>
 
-      {/* Inline Video Preview Modal */}
-      {previewVideo && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/90 backdrop-blur-md">
-          <div className="bg-[#0a0a0f] border border-amber-500/30 rounded-2xl w-full max-w-3xl overflow-hidden shadow-2xl">
-            <div className="p-4 border-b border-white/10 flex items-center justify-between">
-              <div>
-                <h3 className="text-base font-black text-white">{previewVideo.songTitle || (previewVideo as any).title}</h3>
-                <p className="text-xs text-amber-400">
-                  {previewVideo.primaryArtist || (previewVideo as any).creator}
-                  {previewVideo.genre ? ` • ${previewVideo.genre}` : ''}
-                </p>
-              </div>
-              <button
-                onClick={() => setPreviewVideo(null)}
-                className="p-2 rounded-lg bg-white/5 hover:bg-white/10 text-slate-400 hover:text-white transition"
-              >
-                <X className="w-4 h-4" />
-              </button>
-            </div>
-            <div className="aspect-video bg-black relative">
-              <UniversalScrubPlayer src={previewVideo.videoUrl || resolvedVideoUrl || ''} poster={previewVideo.thumbnail} accentColor="#ef4444" />
-            </div>
-            <div className="p-4 border-t border-white/10 flex items-center justify-between text-xs text-slate-400">
-              <span>Submitted: {previewVideo.submittedAt || 'Verified Master'}</span>
-              <span className={`px-2 py-0.5 rounded text-[10px] font-bold uppercase border ${getStatusColor(previewVideo.status)}`}>
-                {String(previewVideo.status || 'syndicated').replace('_', ' ')}
-              </span>
-            </div>
-          </div>
-        </div>
-      )}
+      <ProductionInspectorModal
+        open={Boolean(previewVideo)}
+        platform="MVN"
+        production={previewVideo ? { ...previewVideo, videoUrl: previewVideo.videoUrl || resolvedVideoUrl } : null}
+        onClose={() => setPreviewVideo(null)}
+      />
 
-      {/* Submit Music Informational Modal */}
-      {showSubmitInfo && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-md p-4">
-          <div className="relative w-full max-w-lg rounded-2xl border border-red-500/50 shadow-[0_0_35px_rgba(239,68,68,0.28)] bg-[#0a080c] p-6 shadow-2xl">
-            <button
-              onClick={() => { setShowSubmitInfo(false); setUploadSuccessMsg(''); }}
-              className="absolute right-4 top-4 text-slate-400 hover:text-white cursor-pointer"
-            >
-              <X className="h-5 w-5" />
-            </button>
-            <div className="flex items-center gap-3 mb-4">
-              <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-cyan-500/10 border border-cyan-500/20">
-                <Film className="h-5 w-5 text-cyan-400" />
-              </div>
-              <div>
-                <h3 className="text-base font-bold text-white">UPLOAD MUSIC VIDEO MASTER</h3>
-                <p className="text-xs text-slate-400">Direct ingest to MVN Registry • Goes live on TV upon @TICKER approval</p>
-              </div>
-            </div>
-
-            <form onSubmit={handleMvnUploadSubmit} className="space-y-4">
-              <div>
-                <label className="block text-[10px] font-mono uppercase text-slate-400 mb-1">Song Title *</label>
-                <input
-                  type="text"
-                  required
-                  value={uploadTitle}
-                  onChange={e => setUploadTitle(e.target.value)}
-                  placeholder="e.g., Sovereign Horizon (4K Master)"
-                  className="w-full rounded-xl bg-black/50 border border-white/10 px-3.5 py-2.5 text-xs text-white outline-none focus:border-cyan-500"
-                />
-              </div>
-              <div className="grid grid-cols-2 gap-3">
-                <div>
-                  <label className="block text-[10px] font-mono uppercase text-slate-400 mb-1">Primary Artist *</label>
-                  <input
-                    type="text"
-                    required
-                    value={uploadArtist}
-                    onChange={e => setUploadArtist(e.target.value)}
-                    placeholder={userNode?.handle || '@ARTIST'}
-                    className="w-full rounded-xl bg-black/50 border border-white/10 px-3.5 py-2.5 text-xs text-white outline-none focus:border-cyan-500"
-                  />
-                </div>
-                <div>
-                  <label className="block text-[10px] font-mono uppercase text-slate-400 mb-1">Genre</label>
-                  <select
-                    value={uploadGenre}
-                    onChange={e => setUploadGenre(e.target.value)}
-                    className="w-full rounded-xl bg-black/50 border border-white/10 px-3.5 py-2.5 text-xs text-white outline-none focus:border-cyan-500"
-                  >
-                    <option value="Pop Hits">Pop Hits (Channel 1)</option>
-                    <option value="Hip Hop & R&B">Hip Hop &amp; R&amp;B (Channel 2)</option>
-                    <option value="Rock">Rock &amp; Alternative (Channel 3)</option>
-                    <option value="Electronic / Dance">Electronic / Dance (Channel 4)</option>
-                    <option value="2000's">Classics • 2000's</option>
-                    <option value="1990's">Classics • 1990's</option>
-                    <option value="1980's">Classics • 1980's</option>
-                    <option value="1970's">Classics • 1970's</option>
-                    <option value="1960's">Classics • 1960's</option>
-                  </select>
-                </div>
-              </div>
-              <div>
-                <label className="block text-[10px] font-mono uppercase text-slate-400 mb-1">Select Video Master File (.mp4 / .mov / .webm)</label>
-                <input
-                  type="file"
-                  accept="video/*"
-                  onChange={e => setUploadVideoFile(e.target.files?.[0] || null)}
-                  className="w-full rounded-xl bg-black/50 border border-white/10 px-3 py-2 text-xs text-slate-300 file:mr-3 file:rounded-lg file:border-0 file:bg-cyan-500/20 file:px-3 file:py-1 file:text-xs file:font-bold file:text-cyan-300"
-                />
-              </div>
-              <div>
-                <label className="block text-[10px] font-mono uppercase text-slate-400 mb-1">Or Direct Stream URL (Optional)</label>
-                <input
-                  type="text"
-                  value={uploadVideoUrlInput}
-                  onChange={e => setUploadVideoUrlInput(e.target.value)}
-                  placeholder="https://... or leave blank if uploading file above"
-                  className="w-full rounded-xl bg-black/50 border border-white/10 px-3.5 py-2 text-xs text-white font-mono outline-none focus:border-cyan-500"
-                />
-              </div>
-
-              {isUploading && (
-                <div className="p-3.5 rounded-xl bg-black/80 border-2 border-red-600/60 space-y-2 shadow-[0_0_20px_rgba(220,38,38,0.25)]">
-                  <div className="flex items-center justify-between text-xs font-mono">
-                    <span className="text-red-400 font-bold uppercase tracking-wider">
-                      {mvnUploadPct < 5 ? 'Extracting Bright Frame Poster...' : `Uploading Master to MVN CDN (${mvnUploadPct}%)`}
-                    </span>
-                    <span className="text-white font-bold">{mvnUploadMbText || `${mvnUploadPct}%`}</span>
-                  </div>
-                  <div className="w-full h-2.5 bg-zinc-900 rounded-full overflow-hidden border border-red-500/30">
-                    <div
-                      className="h-full bg-gradient-to-r from-red-600 to-red-400 transition-all duration-200"
-                      style={{ width: `${Math.max(6, mvnUploadPct)}%` }}
-                    />
-                  </div>
-                </div>
-              )}
-              {showMvnPaywall && (
-                <div className="p-4 rounded-xl bg-zinc-950 border-2 border-red-600 space-y-2 text-xs font-mono">
-                  <div className="text-red-500 font-black uppercase">Artist Vault Subscription Required</div>
-                  <p className="text-zinc-300">
-                    The first {PIONEER_LIFETIME_CAP} Pioneer accounts receive Lifetime Max Artist Vault Space automatically. Upgrade your Innova Creator Pass in Wallet &amp; Bank to upload larger masters.
-                  </p>
-                </div>
-              )}
-              {uploadSuccessMsg && (
-                <div className="p-3 rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-xs text-emerald-300">
-                  {uploadSuccessMsg}
-                </div>
-              )}
-
-              <div className="flex justify-end gap-2 pt-2">
-                <button
-                  type="button"
-                  onClick={() => setShowSubmitInfo(false)}
-                  className="px-4 py-2 rounded-xl bg-white/5 text-xs font-bold text-slate-300 hover:bg-white/10 cursor-pointer"
-                >
-                  Close
-                </button>
-                <button
-                  type="submit"
-                  disabled={isUploading}
-                  className="px-5 py-2 rounded-xl bg-gradient-to-r from-cyan-500 to-blue-600 text-xs font-black text-white uppercase tracking-wider cursor-pointer"
-                >
-                  {isUploading ? 'Uploading Master...' : 'Submit for @TICKER Approval'}
-                </button>
-              </div>
-            </form>
-          </div>
-        </div>
-      )}
-    
       <DraftExitGuardModal
         open={showExitGuard}
         tenant="MVN"

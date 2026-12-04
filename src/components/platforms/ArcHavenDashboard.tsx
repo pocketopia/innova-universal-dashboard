@@ -1,3 +1,4 @@
+import { ProductionInspectorModal } from '../ProductionInspectorModal';
 import UniversalScrubPlayer from '../UniversalScrubPlayer';
 import { storeMediaFileInVault, resolveMediaVaultUrl, saveGlobalSubmission, getStoredGlobalSubmissions } from '../../lib/mediaVault';
 import React, { useState } from 'react';
@@ -1517,44 +1518,13 @@ export default function ArcHavenDashboard({ userNode, onBack, submissions, setSu
         </div>
       </main>
 
-      {/* Inline Video Preview Modal */}
-      {previewSubmission && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/90 backdrop-blur-md">
-          <div className="bg-[#0a0a0f] border border-cyan-500/30 rounded-2xl w-full max-w-3xl overflow-hidden shadow-2xl">
-            <div className="p-4 border-b border-white/10 flex items-center justify-between">
-              <div>
-                <h3 className="text-base font-black text-white">{previewSubmission.title}</h3>
-                <p className="text-xs text-cyan-400">
-                  {previewSubmission.submittedBy} • {previewSubmission.genre}
-                </p>
-              </div>
-              <button
-                onClick={() => setPreviewSubmission(null)}
-                className="p-2 rounded-lg bg-white/5 hover:bg-white/10 text-slate-400 hover:text-white transition"
-              >
-                <XCircle className="w-5 h-5" />
-              </button>
-            </div>
-            <div className="aspect-video bg-black relative">
-              <video preload="metadata"
-                src={previewSubmission.videoUrl || ''}
-                poster={previewSubmission.posterUrl}
-                controls
-                autoPlay
-                playsInline
-                className="w-full h-full object-contain"
-              />
-            </div>
-            <div className="p-4 border-t border-white/10 flex items-center justify-between text-xs text-slate-400">
-              <span className="truncate max-w-lg">{previewSubmission.synopsis}</span>
-              <span className={`px-3 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider border shrink-0 ${getStatusColor(previewSubmission.status)}`}>
-                {String(previewSubmission.status || 'approved').replace('_', ' ')}
-              </span>
-            </div>
-          </div>
-        </div>
-      )}
-    
+      <ProductionInspectorModal
+        open={Boolean(previewSubmission)}
+        platform="ArcHaven"
+        production={previewSubmission}
+        onClose={() => setPreviewSubmission(null)}
+      />
+
       <DraftExitGuardModal
         open={showExitGuard}
         tenant="ArcHaven"

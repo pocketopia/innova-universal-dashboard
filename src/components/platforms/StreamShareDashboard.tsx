@@ -1,3 +1,4 @@
+import { ProductionInspectorModal } from '../ProductionInspectorModal';
 import UniversalScrubPlayer from '../UniversalScrubPlayer';
 import React, { useState, useRef, useEffect, useCallback } from 'react';
 import { API_BASE_URL, submitContent, fetchEcosystemContent } from '../../lib/apiClient';
@@ -751,7 +752,7 @@ export default function StreamShareDashboard({ userNode, onBack }: StreamShareDa
                   <td className="p-4">
                     <div className="flex items-center gap-3">
                       <div
-                        onClick={() => setSelectedProject(project)}
+                        onClick={() => setInspectorProject(project)}
                         className="w-16 h-10 rounded-lg bg-slate-900 border border-white/10 overflow-hidden flex items-center justify-center cursor-pointer relative group shrink-0"
                       >
                         {project.thumbnail ? (
@@ -787,7 +788,7 @@ export default function StreamShareDashboard({ userNode, onBack }: StreamShareDa
                   <td className="p-4">
                     <div className="flex items-center justify-end gap-2">
                       <button
-                        onClick={() => setSelectedProject(project)}
+                        onClick={() => setInspectorProject(project)}
                         title="Play Master Video"
                         className="cursor-pointer text-slate-300 hover:text-emerald-400 bg-white/5 hover:bg-emerald-500/15 p-2 rounded-lg transition"
                       >
@@ -1520,7 +1521,7 @@ export default function StreamShareDashboard({ userNode, onBack }: StreamShareDa
             {clientDeliveries.map((project) => (
               <div
                 key={project.id}
-                onClick={() => setSelectedProject(project)}
+                onClick={() => setInspectorProject(project)}
                 className="group cursor-pointer rounded-xl overflow-hidden bg-slate-900 border border-white/10 hover:border-emerald-400 transition shadow-xl"
               >
                 <div className="aspect-video bg-black relative">
@@ -1836,6 +1837,13 @@ export default function StreamShareDashboard({ userNode, onBack }: StreamShareDa
           </div>
         </div>
       )}
+      <ProductionInspectorModal
+        open={Boolean(inspectorProject)}
+        platform="StreamShare"
+        production={inspectorProject}
+        onClose={() => setInspectorProject(null)}
+      />
+
       <DraftExitGuardModal
         open={showExitGuard}
         tenant="StreamShare"

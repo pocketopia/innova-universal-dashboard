@@ -1,3 +1,4 @@
+import { ProductionInspectorModal } from '../ProductionInspectorModal';
 import UniversalScrubPlayer from '../UniversalScrubPlayer';
 import React, { useState } from 'react';
 import { API_BASE_URL, submitGame, updateContentStatus, processEcosystemTransaction, fetchEcosystemContent } from '../../lib/apiClient';
@@ -94,6 +95,7 @@ const genres = ['Adventure Open World', 'RPG', 'First Person', 'Side Scroll'];
 
 export default function KreationDashboard({ userNode, onBack, games, setGames }: KreationDashboardProps) {
   const [activeTab, setActiveTab] = useState<TabType>('hub');
+  const [previewGame, setPreviewGame] = useState<any | null>(null);
   const [ingestStep, setIngestStep] = useState<IngestStep>(1);
   const [formData, setFormData] = useState<GameFormData>(initialFormData);
   const [isAnalyzing, setIsAnalyzing] = useState(false);
@@ -707,6 +709,13 @@ export default function KreationDashboard({ userNode, onBack, games, setGames }:
         </div>
       </div>
     
+      <ProductionInspectorModal
+        open={Boolean(previewGame)}
+        platform="Kreation"
+        production={previewGame}
+        onClose={() => setPreviewGame(null)}
+      />
+
       <DraftExitGuardModal
         open={showExitGuard}
         tenant="Kreation"
