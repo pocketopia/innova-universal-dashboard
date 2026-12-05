@@ -38,6 +38,15 @@ interface MusicVideoSubmission {
   submittedAt: string;
   thumbnail?: string;
   videoUrl?: string;
+  director?: string;
+  featuredArtists?: string;
+  cast?: string;
+  copyrightHolder?: string;
+  language?: string;
+  releaseYear?: string;
+  rating?: string;
+  description?: string;
+  mvnCanonicalUrl?: string;
 }
 
 const VERIFIED_MVN_BROADCASTS: MusicVideoSubmission[] = [];
@@ -63,6 +72,13 @@ export default function MVNDashboard({ userNode, onBack, submissions, setSubmiss
   const [uploadTitle, setUploadTitle] = useState('');
   const [uploadArtist, setUploadArtist] = useState('');
   const [uploadGenre, setUploadGenre] = useState('Rock');
+  const [uploadDirector, setUploadDirector] = useState('');
+  const [uploadFeaturedTalent, setUploadFeaturedTalent] = useState('');
+  const [uploadCopyright, setUploadCopyright] = useState('');
+  const [uploadLanguage, setUploadLanguage] = useState('en-US');
+  const [uploadReleaseYear, setUploadReleaseYear] = useState('2026');
+  const [uploadRating, setUploadRating] = useState('TV-MA');
+  const [uploadDescription, setUploadDescription] = useState('');
   const [uploadVideoFile, setUploadVideoFile] = useState<File | null>(null);
   const [uploadVideoUrlInput, setUploadVideoUrlInput] = useState('');
   const [isUploading, setIsUploading] = useState(false);
@@ -92,6 +108,15 @@ export default function MVNDashboard({ userNode, onBack, submissions, setSubmiss
           submittedAt: x.submittedAt || new Date().toISOString(),
           thumbnail: x.posterUrl || x.thumbnail || '',
           videoUrl: x.videoUrl || '',
+          director: x.director || x.producers || '',
+          featuredArtists: x.featuredArtists || x.cast || '',
+          cast: x.cast || x.featuredArtists || '',
+          copyrightHolder: x.copyrightHolder || '',
+          language: x.language || 'en-US',
+          releaseYear: x.releaseYear || '2026',
+          rating: x.rating || 'TV-MA',
+          description: x.description || '',
+          mvnCanonicalUrl: x.mvnCanonicalUrl || `https://innovaecosystems.com/?platform=mvn&track=${x.id}`,
         }))
       );
     }).catch(() => {});
@@ -175,7 +200,18 @@ export default function MVNDashboard({ userNode, onBack, submissions, setSubmiss
         submittedAt: new Date().toISOString(),
         thumbnail: autoThumb,
         posterUrl: autoThumb,
-        videoUrl: finalVideoUrl
+        videoUrl: finalVideoUrl,
+        director: uploadDirector.trim() || uploadArtist.trim(),
+        producers: uploadDirector.trim() || uploadArtist.trim(),
+        featuredArtists: uploadFeaturedTalent.trim() || uploadArtist.trim(),
+        cast: uploadFeaturedTalent.trim() || uploadArtist.trim(),
+        copyrightHolder: uploadCopyright.trim() || `© ${uploadReleaseYear || '2026'} ${uploadArtist.trim()}`,
+        language: uploadLanguage.trim() || 'en-US',
+        releaseYear: uploadReleaseYear.trim() || '2026',
+        rating: uploadRating || 'TV-MA',
+        description: uploadDescription.trim() || `Official music video by ${uploadArtist.trim()}, syndicated live via Music Video Network (MVN).`,
+        mvnSubmissionId: newId,
+        mvnCanonicalUrl: `https://innovaecosystems.com/?platform=mvn&track=${newId}`
       };
       await submitContent(newItem);
       saveGlobalSubmission(newItem);
@@ -186,6 +222,10 @@ export default function MVNDashboard({ userNode, onBack, submissions, setSubmiss
       setRemoteMvnList(prev => [{ id: newId, songTitle: newItem.songTitle, primaryArtist: newItem.primaryArtist, genre: newItem.genre, duration: newItem.duration, status: 'syndicated', submittedAt: newItem.submittedAt, thumbnail: autoThumb, videoUrl: finalVideoUrl }, ...prev]);
       setUploadTitle('');
       setUploadArtist('');
+      setUploadDirector('');
+      setUploadFeaturedTalent('');
+      setUploadCopyright('');
+      setUploadDescription('');
       setUploadVideoFile(null);
       setUploadVideoUrlInput('');
       setActiveTab('vault');
@@ -205,7 +245,16 @@ export default function MVNDashboard({ userNode, onBack, submissions, setSubmiss
     status: (x.status === 'approved' ? 'syndicated' : x.status) as any,
     submittedAt: x.submittedAt,
     thumbnail: x.thumbnail,
-    videoUrl: x.videoUrl
+    videoUrl: x.videoUrl,
+    director: (x as any).director || '',
+    featuredArtists: (x as any).featuredArtists || '',
+    cast: (x as any).cast || '',
+    copyrightHolder: (x as any).copyrightHolder || '',
+    language: (x as any).language || 'en-US',
+    releaseYear: (x as any).releaseYear || '2026',
+    rating: (x as any).rating || 'TV-MA',
+    description: (x as any).description || '',
+    mvnCanonicalUrl: `https://innovaecosystems.com/?platform=mvn&track=${x.id}`
   }));
   const displaySubmissions: MusicVideoSubmission[] = (() => {
     const map = new Map<string, MusicVideoSubmission>();
@@ -364,6 +413,87 @@ export default function MVNDashboard({ userNode, onBack, submissions, setSubmiss
               <option value="Classics">Indie &amp; Underground Classics</option>
             </select>
           </div>
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-5 pt-2 border-t border-white/10">
+          <div>
+            <label className="block text-[11px] font-mono font-black uppercase tracking-wider text-amber-400 mb-2">Director / Producer</label>
+            <input
+              type="text"
+              value={uploadDirector}
+              onChange={(e) => setUploadDirector(e.target.value)}
+              placeholder="e.g. Ticker Twizted / Twizted Studios"
+              className="w-full bg-black/80 border border-white/15 focus:border-red-500 rounded-xl px-4 py-3 text-sm text-white outline-none transition"
+            />
+          </div>
+          <div>
+            <label className="block text-[11px] font-mono font-black uppercase tracking-wider text-amber-400 mb-2">Cast / Featured Talent</label>
+            <input
+              type="text"
+              value={uploadFeaturedTalent}
+              onChange={(e) => setUploadFeaturedTalent(e.target.value)}
+              placeholder="e.g. Cryptamnesia, Featured Guests"
+              className="w-full bg-black/80 border border-white/15 focus:border-red-500 rounded-xl px-4 py-3 text-sm text-white outline-none transition"
+            />
+          </div>
+          <div>
+            <label className="block text-[11px] font-mono font-black uppercase tracking-wider text-amber-400 mb-2">Copyright / Label Line</label>
+            <input
+              type="text"
+              value={uploadCopyright}
+              onChange={(e) => setUploadCopyright(e.target.value)}
+              placeholder="e.g. © 2026 Cryptamnesia / Twizted Studios"
+              className="w-full bg-black/80 border border-white/15 focus:border-red-500 rounded-xl px-4 py-3 text-sm text-white outline-none transition"
+            />
+          </div>
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
+          <div>
+            <label className="block text-[11px] font-mono font-black uppercase tracking-wider text-slate-300 mb-2">Release Year</label>
+            <input
+              type="text"
+              value={uploadReleaseYear}
+              onChange={(e) => setUploadReleaseYear(e.target.value)}
+              placeholder="2026"
+              className="w-full bg-black/80 border border-white/15 focus:border-red-500 rounded-xl px-4 py-3 text-sm text-white outline-none transition"
+            />
+          </div>
+          <div>
+            <label className="block text-[11px] font-mono font-black uppercase tracking-wider text-slate-300 mb-2">Maturity Rating</label>
+            <select
+              value={uploadRating}
+              onChange={(e) => setUploadRating(e.target.value)}
+              className="w-full bg-black/80 border border-white/15 focus:border-red-500 rounded-xl px-4 py-3 text-sm text-white outline-none transition"
+            >
+              <option value="TV-MA">TV-MA (Explicit / Uncensored)</option>
+              <option value="TV-14">TV-14</option>
+              <option value="TV-PG">TV-PG (Clean Radio Edit)</option>
+            </select>
+          </div>
+          <div>
+            <label className="block text-[11px] font-mono font-black uppercase tracking-wider text-slate-300 mb-2">Audio / Language</label>
+            <select
+              value={uploadLanguage}
+              onChange={(e) => setUploadLanguage(e.target.value)}
+              className="w-full bg-black/80 border border-white/15 focus:border-red-500 rounded-xl px-4 py-3 text-sm text-white outline-none transition"
+            >
+              <option value="en-US">English (en-US • Stereo 2.0)</option>
+              <option value="es-MX">Spanish (es-MX • Stereo 2.0)</option>
+              <option value="Instrumental">Instrumental / Non-Lyrical</option>
+            </select>
+          </div>
+        </div>
+
+        <div>
+          <label className="block text-[11px] font-mono font-black uppercase tracking-wider text-amber-400 mb-2">Official Video Description / Liner Notes (Shown on MVN &amp; Hektic TV)</label>
+          <textarea
+            rows={2}
+            value={uploadDescription}
+            onChange={(e) => setUploadDescription(e.target.value)}
+            placeholder="Enter official music video synopsis, album credits, or liner notes..."
+            className="w-full bg-black/80 border border-white/15 focus:border-red-500 rounded-xl px-4 py-3 text-sm text-white outline-none transition"
+          />
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
