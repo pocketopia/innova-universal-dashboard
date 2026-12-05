@@ -21,7 +21,7 @@ class RootErrorBoundary extends React.Component<{ children: React.ReactNode }, {
             {String(this.state.error?.stack || this.state.error?.message || this.state.error)}
           </pre>
           <button
-            onClick={() => { localStorage.clear(); sessionStorage.clear(); window.location.reload(); }}
+            onClick={() => { localStorage.clear(); sessionStorage.clear(); (async () => { try { if ('serviceWorker' in navigator) { const regs = await navigator.serviceWorker.getRegistrations(); await Promise.all(regs.map(r => r.unregister())); } if ('caches' in window) { const keys = await caches.keys(); await Promise.all(keys.map(k => caches.delete(k))); } } catch {} window.location.reload(); })(); }}
             style={{ marginTop: '16px', padding: '10px 20px', background: '#06b6d4', color: '#000', fontWeight: 900, borderRadius: '8px', border: 'none', cursor: 'pointer' }}
           >
             Reset Local Cache &amp; Reload Node
