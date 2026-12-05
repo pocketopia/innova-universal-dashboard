@@ -5,6 +5,7 @@ export const PIONEER_LIFETIME_CAP = 100;
 const PIONEER_STORAGE_KEY = 'innova_pioneer_lifetime_registry_v1';
 
 export interface PioneerClaimRecord {
+  accountNumber?: number;
   claimNumber: number;
   handle: string;
   hardwareFingerprint?: string;

@@ -1,7 +1,7 @@
 import archavenLogoImg from '../../assets/platforms/archaven_logo.png';
 import { ProductionInspectorModal } from '../ProductionInspectorModal';
 import UniversalScrubPlayer from '../UniversalScrubPlayer';
-import { storeMediaFileInVault, resolveMediaVaultUrl, saveGlobalSubmission, getStoredGlobalSubmissions } from '../../lib/mediaVault';
+import { resolveMediaVaultUrl, saveGlobalSubmission, getStoredGlobalSubmissions } from '../../lib/mediaVault';
 import React, { useState } from 'react';
 import { submitContent, updateContentStatus, fetchEcosystemContent } from '../../lib/apiClient';
 import DraftExitGuardModal from '../DraftExitGuardModal';

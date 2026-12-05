@@ -44,6 +44,8 @@ import {
   Sparkles,
   Radio,
   Shield
+,
+  ShieldCheck
 } from 'lucide-react';
 
 interface ProjectFormData {
@@ -147,6 +149,7 @@ const generateHandshakeCode = (): string => {
 };
 
 export default function StreamShareDashboard({ userNode, onBack }: StreamShareDashboardProps) {
+  const [inspectorProject, setInspectorProject] = useState<any>(null);
   const myHandle = normalizeHandle(userNode?.handle || userNode?.username || (typeof window !== 'undefined' ? localStorage.getItem('innova-username') : '') || '@TICKER');
 
   const [viewMode, setViewMode] = useState<ViewMode>('creator');
@@ -1826,7 +1829,7 @@ export default function StreamShareDashboard({ userNode, onBack }: StreamShareDa
                 type="button"
                 onClick={() => {
                   setShowStoragePaywallModal(false);
-                  onNavigateToTab?.('wallet');
+                  onBack();
                 }}
                 className="px-4 py-2 rounded-lg bg-amber-400 hover:bg-amber-300 text-black text-xs font-mono font-black uppercase cursor-pointer shadow-[0_0_20px_rgba(251,191,36,0.4)]"
               >

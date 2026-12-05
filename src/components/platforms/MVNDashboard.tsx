@@ -24,7 +24,8 @@ import {
   Info,
   Play,
   X,
-  CheckCircle2
+  CheckCircle2,
+  Upload
 } from 'lucide-react';
 
 interface MusicVideoSubmission {
@@ -61,7 +62,7 @@ export default function MVNDashboard({ userNode, onBack, submissions, setSubmiss
   const [resolvedVideoUrl, setResolvedVideoUrl] = useState<string>('');
   const [uploadTitle, setUploadTitle] = useState('');
   const [uploadArtist, setUploadArtist] = useState('');
-  const [uploadGenre, setUploadGenre] = useState('Pop Hits');
+  const [uploadGenre, setUploadGenre] = useState('Rock');
   const [uploadVideoFile, setUploadVideoFile] = useState<File | null>(null);
   const [uploadVideoUrlInput, setUploadVideoUrlInput] = useState('');
   const [isUploading, setIsUploading] = useState(false);
@@ -102,10 +103,10 @@ export default function MVNDashboard({ userNode, onBack, submissions, setSubmiss
       if (meta.uploadTitle || meta.uploadArtist || files.uploadVideoFile) {
         setUploadTitle(meta.uploadTitle || '');
         setUploadArtist(meta.uploadArtist || '');
-        setUploadGenre(meta.uploadGenre || 'Pop Hits');
+        setUploadGenre(meta.uploadGenre || 'Rock');
         setUploadVideoUrlInput(meta.uploadVideoUrlInput || '');
         if (files.uploadVideoFile) setUploadVideoFile(files.uploadVideoFile);
-        setShowSubmitInfo(true);
+        setActiveTab('submit');
         setUploadSuccessMsg(`✓ Restored saved music video draft "${meta.uploadTitle || 'Untitled Track'}"`);
       }
     })();
