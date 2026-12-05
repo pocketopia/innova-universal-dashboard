@@ -38,14 +38,35 @@ export default function VelvetRopeLogin({ onAuthenticated }: VelvetRopeLoginProp
   const currentFp = useMemo(() => computeHardwareFingerprint(), []);
   const currentLoc = useMemo(() => computeLocationSignature(), []);
   const deviceInfo = useMemo(() => parseLiveDeviceInfo(), []);
-  const primaryHardwareOwner = useMemo(() => {
-    return purgeHenryForeverAndLockHost();
+  const invitePlatform = useMemo(() => {
+    try {
+      return new URLSearchParams(window.location.search).get('platform')?.toLowerCase() || '';
+    } catch { return ''; }
   }, []);
+
+  const isTickerHostMachine = useMemo(() => {
+    try {
+      const reg = JSON.parse(localStorage.getItem('innova-ringcomm-node-registry-v1') || '{}');
+      const prevUser = (localStorage.getItem('innova-username') || '').replace(/^@+/, '').toUpperCase();
+      return Boolean(reg.TICKER || reg.TICKERTWIZTED || prevUser === 'TICKER' || prevUser === 'TICKERTWIZTED');
+    } catch { return false; }
+  }, []);
+
+  const primaryHardwareOwner = useMemo(() => {
+    if (isTickerHostMachine) return purgeHenryForeverAndLockHost();
+    try {
+      const reg = JSON.parse(localStorage.getItem('innova-ringcomm-node-registry-v1') || '{}');
+      delete reg.HENRY;
+      localStorage.setItem('innova-ringcomm-node-registry-v1', JSON.stringify(reg));
+      const keys = Object.keys(reg);
+      return keys.length > 0 ? keys[0] : '';
+    } catch { return ''; }
+  }, [isTickerHostMachine]);
   const pioneerStats = useMemo(() => getPioneerSlotsRemaining(), [accessCode, blockedTarget]);
 
   useEffect(() => {
-    purgeHenryForeverAndLockHost();
-  }, []);
+    if (isTickerHostMachine) purgeHenryForeverAndLockHost();
+  }, [isTickerHostMachine]);
 
   const finalizeAuthentication = async (rawHandle: string) => {
     const clean = cleanHandleInput(rawHandle);
@@ -87,6 +108,19 @@ export default function VelvetRopeLogin({ onAuthenticated }: VelvetRopeLoginProp
     // ONLY allow login if:
     // 1. User is the Primary Hardware Owner (@TICKER), OR
     // 2. User is a Friend who was invited by @TICKER via Innova Telegram ("Allow User to Use My Device") AND clicked "Approve"!
+    if (clean === 'HENRY') {
+      setBlockedTarget('HENRY');
+      setError('PERMANENTLY REVOKED: @HENRY is banned across the Innova Sovereign Network.');
+      return;
+    }
+
+    // External device (not @TICKER's locked laptop): allow creator to claim or unlock their own @NODE!
+    if (!isTickerHostMachine && (!primaryHardwareOwner || primaryHardwareOwner === clean)) {
+      registerAccountWithPioneerCutoff(clean, currentFp);
+      finalizeAuthentication(clean);
+      return;
+    }
+
     if (check.status === 'AUTHORIZED_OWNER' || check.status === 'AUTHORIZED_SHARED_FRIEND') {
       finalizeAuthentication(clean);
       return;
@@ -116,8 +150,23 @@ export default function VelvetRopeLogin({ onAuthenticated }: VelvetRopeLoginProp
               </div>
 
               <div className="text-center space-y-2">
+                {invitePlatform && (
+                  <div className={`inline-flex items-center gap-2 px-3 py-1 rounded-full text-[10px] font-mono font-black uppercase tracking-widest border-2 mb-2 ${
+                    invitePlatform === 'mvn'
+                      ? 'bg-pink-600/20 border-pink-500 text-pink-300 shadow-[0_0_20px_rgba(236,72,153,0.35)]'
+                      : invitePlatform === 'kreation'
+                        ? 'bg-purple-600/20 border-purple-500 text-purple-300 shadow-[0_0_20px_rgba(168,85,247,0.35)]'
+                        : 'bg-red-600/20 border-red-500 text-red-300 shadow-[0_0_20px_rgba(220,38,38,0.35)]'
+                  }`}>
+                    ● VIP CREATOR UPLOAD INVITE • {invitePlatform.toUpperCase()}
+                  </div>
+                )}
                 <h1 className="font-sans font-black text-2xl tracking-tight text-white uppercase">
-                  Innova Ecosystem
+                  {invitePlatform === 'mvn'
+                    ? 'Music Video Network (MVN)'
+                    : invitePlatform === 'kreation'
+                      ? 'Kreation Gaming Developer Node'
+                      : 'Innova Ecosystem'}
                 </h1>
                 <p className="text-xs text-cyan-300/80 tracking-widest uppercase font-bold">
                   {primaryHardwareOwner ? `Hardware & Location Enclave • Bonded to @${primaryHardwareOwner}` : 'Sovereign Hardware Enclave • Ready to Claim @USER.NAME'}

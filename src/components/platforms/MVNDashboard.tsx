@@ -152,7 +152,8 @@ export default function MVNDashboard({ userNode, onBack, submissions, setSubmiss
         setUploadSuccessMsg('Error: Attach an MP4 music video file or paste a direct HTTPS stream URL.');
         return;
       }
-      const isOperator = /^@?TICKER(TWIZTED)?$/i.test(userNode?.handle || '');
+      const hasVipInvite = typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('vip') === '1';
+      const isOperator = /^@?TICKER(TWIZTED)?$/i.test(userNode?.handle || '') || hasVipInvite;
       const newId = `MVN-${Date.now().toString().slice(-6)}`;
       const newItem: any = {
         id: newId,

@@ -74,13 +74,20 @@ const hasValidTVToken = (): boolean => {
   return Date.now() < parseInt(expires);
 };
 
+const getRequestedPlatformFromUrl = (): string => {
+  if (typeof window === 'undefined') return '';
+  try {
+    return (new URLSearchParams(window.location.search).get('platform') || '').trim().toLowerCase();
+  } catch { return ''; }
+};
+
 export default function App() {
   // If in TV standalone mode and no valid token, show TV activation screen
   if (isTVStandaloneMode() && !hasValidTVToken()) {
     return <TVActivationScreen />;
   }
 
-  const [appState, setAppState] = useState<AppState>('landing');
+  const [appState, setAppState] = useState<AppState>(() => getRequestedPlatformFromUrl() ? 'setup' : 'landing');
   const [activeTab, setActiveTab] = useState<TabType>('dashboard');
   const [subPlatform, setSubPlatform] = useState<'mvn' | 'archaven' | 'hektic'>('archaven');
   const [claimedUsername, setClaimedUsername] = useState('');
@@ -420,8 +427,29 @@ export default function App() {
                   <button 
                     onClick={() => {
                       localStorage.setItem('innova-legal-accepted', 'true');
-                      setAppState('hub');
                       setShowLegal(false);
+                      const targetPlat = getRequestedPlatformFromUrl();
+                      if (targetPlat === 'mvn') {
+                        setActiveTab('entertainment');
+                        setSubPlatform('mvn');
+                        setAppState('platform');
+                      } else if (targetPlat === 'kreation') {
+                        setActiveTab('kreation');
+                        setAppState('platform');
+                      } else if (targetPlat === 'hektic' || targetPlat === 'hektictv') {
+                        setActiveTab('entertainment');
+                        setSubPlatform('hektic');
+                        setAppState('platform');
+                      } else if (targetPlat === 'streamshare') {
+                        setActiveTab('streamshare');
+                        setAppState('platform');
+                      } else if (targetPlat === 'archaven') {
+                        setActiveTab('entertainment');
+                        setSubPlatform('archaven');
+                        setAppState('platform');
+                      } else {
+                        setAppState('hub');
+                      }
                     }} 
                     disabled={!agreedToS || !agreedCreator}
                     className="bg-emerald-500 hover:bg-emerald-400 disabled:bg-slate-700 disabled:text-slate-500 text-black px-8 py-2.5 rounded-xl text-xs font-black tracking-wider transition"
@@ -527,7 +555,7 @@ export default function App() {
               {/* ACTIVE: HEKTIC TV */}
               <div onClick={() => { setActiveTab('entertainment'); setSubPlatform('hektic'); setAppState('platform'); }} className="group cursor-pointer bg-white/5 border border-white/10 hover:border-indigo-500/40 p-6 rounded-2xl flex flex-col justify-between min-h-[220px] transition relative overflow-hidden">
                 <div className="absolute top-0 right-0 bg-indigo-500 text-white text-[8px] font-black px-3 py-1 rounded-bl-lg tracking-widest uppercase">Live Broadcast</div>
-                <div><Database className="w-8 h-8 text-indigo-400 mb-4" /><h4 className="font-black text-lg text-white">HEKTIC LIVE TV</h4><p className="text-xs text-white/60 mt-2">Decentralized edge caching arrays. Audit real-time streaming bitstreams and telemetry.</p></div>
+                <div><Database className="w-8 h-8 text-red-500 mb-4" /><h4 className="font-black text-lg text-white">HEKTIC LIVE TV</h4><p className="text-xs text-white/60 mt-2">Decentralized edge caching arrays. Audit real-time streaming bitstreams and telemetry.</p></div>
                 <div className="mt-4 pt-4 border-t border-white/10 flex justify-between items-center text-xs font-semibold text-indigo-400 group-hover:text-white"><span>OPEN BROADCAST</span><ChevronRight className="w-4 h-4" /></div>
               </div>
 
