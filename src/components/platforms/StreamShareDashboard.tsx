@@ -1,3 +1,4 @@
+import streamshareLogoImg from '../../assets/platforms/streamshare_logo.jpg';
 import { ProductionInspectorModal } from '../ProductionInspectorModal';
 import UniversalScrubPlayer from '../UniversalScrubPlayer';
 import React, { useState, useRef, useEffect, useCallback } from 'react';
@@ -1625,9 +1626,7 @@ export default function StreamShareDashboard({ userNode, onBack }: StreamShareDa
     <div className="flex flex-1 w-full max-w-full min-w-0 h-[calc(100vh-2rem)] overflow-hidden bg-[#050505] text-white">
       <div className="w-64 border-r border-white/10 bg-white/[0.02] flex flex-col shrink-0">
         <div className="p-6 border-b border-white/10 flex items-center gap-3">
-          <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-emerald-500 to-cyan-600 flex items-center justify-center">
-            <Share2 className="w-5 h-5 text-white" />
-          </div>
+          <div className="w-11 h-11 rounded-xl bg-black border-2 border-emerald-500 flex items-center justify-center shadow-[0_0_18px_rgba(16,185,129,0.45)] overflow-hidden shrink-0"><img src={streamshareLogoImg} alt="StreamShare" className="w-full h-full object-cover" /></div>
           <div>
             <h2 className="font-cyber text-sm font-bold text-white">STREAMSHARE</h2>
             <p className="text-[10px] text-slate-400">Cloud Master Delivery</p>

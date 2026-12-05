@@ -1,3 +1,4 @@
+import mvnLogoImg from '../../assets/platforms/mvn_logo.png';
 import { ProductionInspectorModal } from '../ProductionInspectorModal';
 import UniversalScrubPlayer from '../UniversalScrubPlayer';
 import { resolveMediaVaultUrl, saveGlobalSubmission, getStoredGlobalSubmissions, uploadVideoAndEnsureFirstFrameThumbnail } from '../../lib/mediaVault';
@@ -50,7 +51,11 @@ interface MVNDashboardProps {
 }
 
 export default function MVNDashboard({ userNode, onBack, submissions, setSubmissions }: MVNDashboardProps) {
-  const [activeTab, setActiveTab] = useState<TabType>('dashboard');
+  const [activeTab, setActiveTab] = useState<'dashboard' | 'submit' | 'vault'>(() => {
+    try {
+      return new URLSearchParams(window.location.search).get('platform')?.toLowerCase() === 'mvn' ? 'submit' : 'dashboard';
+    } catch { return 'dashboard'; }
+  });
   const [showSubmitInfo, setShowSubmitInfo] = useState(false);
   const [previewVideo, setPreviewVideo] = useState<MusicVideoSubmission | null>(null);
   const [resolvedVideoUrl, setResolvedVideoUrl] = useState<string>('');
@@ -182,6 +187,7 @@ export default function MVNDashboard({ userNode, onBack, submissions, setSubmiss
       setUploadArtist('');
       setUploadVideoFile(null);
       setUploadVideoUrlInput('');
+      setActiveTab('vault');
       setUploadSuccessMsg(isOperator ? '✓ Published LIVE to MVN Fire TV, Fire Tablet & Web!' : '✓ Submitted to Admin Command Deck for approval!');
     } catch (err: any) {
       setUploadSuccessMsg(`Upload error: ${err?.message || 'Check stream URL or network'}`);
@@ -223,8 +229,15 @@ export default function MVNDashboard({ userNode, onBack, submissions, setSubmiss
       <div className="flex items-center justify-between">
         <div>
           <h3 className="font-cyber text-sm font-bold tracking-wider text-white">STUDIO DASHBOARD</h3>
-          <p className="text-[10px] text-slate-400">Music Video Network Overview</p>
+          <p className="text-[10px] text-slate-400">Music Video Network • Cross-Syndicated 24/7 to Hektic TV Music</p>
         </div>
+        <button
+          type="button"
+          onClick={() => setActiveTab('submit')}
+          className="cursor-pointer bg-gradient-to-r from-red-600 to-amber-500 hover:from-red-500 hover:to-amber-400 text-white font-mono font-black text-xs uppercase tracking-widest px-5 py-2.5 rounded-xl border-2 border-red-400 shadow-[0_0_25px_rgba(220,38,38,0.45)] flex items-center gap-2 transition"
+        >
+          <Upload className="w-4 h-4" /> + SUBMIT MUSIC VIDEO
+        </button>
       </div>
       <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
         <div className="glass-panel-amber rounded-xl p-4 border border-amber-500/20">
@@ -273,6 +286,150 @@ export default function MVNDashboard({ userNode, onBack, submissions, setSubmiss
     </div>
   );
 
+  const renderSubmitMusic = () => (
+    <div className="space-y-6">
+      <div className="flex flex-wrap items-center justify-between gap-4 border-b border-red-500/30 pb-4">
+        <div>
+          <div className="inline-flex items-center gap-2 px-2.5 py-0.5 rounded bg-red-600/20 border border-red-500 text-red-400 font-mono text-[10px] font-black uppercase tracking-widest mb-1.5">
+            ● DIRECT CLOUD CDN INGEST • MVN + HEKTIC TV 24/7 BRIDGE
+          </div>
+          <h3 className="font-cyber text-lg font-black tracking-wider text-white uppercase">SUBMIT OFFICIAL MUSIC VIDEO</h3>
+          <p className="text-xs text-slate-400">Upload 1080p/4K MP4 or MOV master. Approved tracks stream 24/7 on MVN and Hektic TV Music.</p>
+        </div>
+        <button
+          type="button"
+          onClick={() => setActiveTab('vault')}
+          className="cursor-pointer px-4 py-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/15 text-xs font-mono font-bold text-slate-300 uppercase"
+        >
+          View Video Vault ({displaySubmissions.length})
+        </button>
+      </div>
+
+      {uploadSuccessMsg && (
+        <div className={`p-4 rounded-xl border-2 font-mono text-xs font-bold flex items-center justify-between gap-4 ${
+          uploadSuccessMsg.startsWith('✓')
+            ? 'bg-emerald-950/60 border-emerald-500 text-emerald-300 shadow-[0_0_25px_rgba(16,185,129,0.25)]'
+            : 'bg-red-950/70 border-red-500 text-red-300 shadow-[0_0_25px_rgba(220,38,38,0.35)]'
+        }`}>
+          <span>{uploadSuccessMsg}</span>
+          {uploadSuccessMsg.startsWith('✓') && (
+            <button
+              type="button"
+              onClick={() => setActiveTab('vault')}
+              className="cursor-pointer px-3 py-1.5 rounded-lg bg-emerald-500 text-black font-black uppercase tracking-wider shrink-0"
+            >
+              Open Video Vault →
+            </button>
+          )}
+        </div>
+      )}
+
+      <form onSubmit={handleMvnUploadSubmit} className="bg-[#0b0b10] border-2 border-red-600/40 rounded-2xl p-6 md:p-8 space-y-6 shadow-[0_0_40px_rgba(220,38,38,0.12)]">
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
+          <div>
+            <label className="block text-[11px] font-mono font-black uppercase tracking-wider text-red-400 mb-2">Song Title *</label>
+            <input
+              type="text"
+              required
+              value={uploadTitle}
+              onChange={(e) => setUploadTitle(e.target.value)}
+              placeholder="e.g. Folie a Deux"
+              className="w-full bg-black/80 border border-white/15 focus:border-red-500 rounded-xl px-4 py-3 text-sm text-white outline-none transition"
+            />
+          </div>
+          <div>
+            <label className="block text-[11px] font-mono font-black uppercase tracking-wider text-red-400 mb-2">Primary Artist / Band *</label>
+            <input
+              type="text"
+              required
+              value={uploadArtist}
+              onChange={(e) => setUploadArtist(e.target.value)}
+              placeholder="e.g. Cryptamnesia"
+              className="w-full bg-black/80 border border-white/15 focus:border-red-500 rounded-xl px-4 py-3 text-sm text-white outline-none transition"
+            />
+          </div>
+          <div>
+            <label className="block text-[11px] font-mono font-black uppercase tracking-wider text-red-400 mb-2">Broadcast Channel / Genre *</label>
+            <select
+              value={uploadGenre}
+              onChange={(e) => setUploadGenre(e.target.value)}
+              className="w-full bg-black/80 border border-white/15 focus:border-red-500 rounded-xl px-4 py-3 text-sm text-white outline-none transition"
+            >
+              <option value="Rock">Rock &amp; Alternative</option>
+              <option value="Metal">Metal &amp; Heavy</option>
+              <option value="Hip Hop">Hip Hop &amp; Rap</option>
+              <option value="Pop">Pop &amp; R&amp;B</option>
+              <option value="Electronic">Electronic &amp; EDM</option>
+              <option value="Classics">Indie &amp; Underground Classics</option>
+            </select>
+          </div>
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+          <div className="bg-black/60 border-2 border-dashed border-red-500/50 hover:border-red-500 rounded-2xl p-6 flex flex-col justify-between transition">
+            <div>
+              <p className="text-xs font-mono font-black uppercase tracking-wider text-white mb-1">1. Master Music Video File (.MP4 / .MOV) *</p>
+              <p className="text-[11px] text-slate-400 mb-4">1080p H.264 +faststart recommended. First frame cover art auto-extracts automatically!</p>
+            </div>
+            <input
+              type="file"
+              accept="video/mp4,video/quicktime,video/*"
+              onChange={(e) => setUploadVideoFile(e.target.files?.[0] || null)}
+              className="block w-full text-xs text-slate-300 file:mr-4 file:py-2.5 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-black file:uppercase file:bg-red-600 file:text-white hover:file:bg-red-500 cursor-pointer"
+            />
+            {uploadVideoFile && (
+              <p className="mt-3 text-xs font-mono text-emerald-400 font-bold truncate">
+                ✓ Staged: {uploadVideoFile.name} ({(uploadVideoFile.size / (1024 * 1024)).toFixed(1)} MB)
+              </p>
+            )}
+          </div>
+
+          <div className="bg-black/60 border border-white/10 rounded-2xl p-6 flex flex-col justify-between">
+            <div>
+              <p className="text-xs font-mono font-black uppercase tracking-wider text-slate-300 mb-1">Optional: Direct HTTPS Stream URL</p>
+              <p className="text-[11px] text-slate-500 mb-4">Leave blank when uploading an MP4/MOV file on the left.</p>
+            </div>
+            <input
+              type="url"
+              value={uploadVideoUrlInput}
+              onChange={(e) => setUploadVideoUrlInput(e.target.value)}
+              placeholder="https://storage.googleapis.com/..."
+              className="w-full bg-black/80 border border-white/15 focus:border-amber-500 rounded-xl px-4 py-3 text-xs font-mono text-white outline-none"
+            />
+          </div>
+        </div>
+
+        {isUploading && (
+          <div className="bg-black/80 border border-red-500/50 rounded-xl p-4 space-y-2">
+            <div className="flex justify-between text-xs font-mono font-bold text-red-300">
+              <span>UPLOADING MASTER TO GOOGLE CLOUD CDN...</span>
+              <span>{mvnUploadMbText || `${mvnUploadPct}%`}</span>
+            </div>
+            <div className="w-full h-2.5 bg-white/10 rounded-full overflow-hidden">
+              <div
+                className="h-full bg-gradient-to-r from-red-600 via-amber-500 to-emerald-400 transition-all duration-200"
+                style={{ width: `${Math.max(5, mvnUploadPct)}%` }}
+              />
+            </div>
+          </div>
+        )}
+
+        <div className="flex items-center justify-between pt-2">
+          <span className="text-[11px] font-mono text-slate-400">
+            Node Identity: <strong className="text-white">{userNode?.handle || '@ARTIST'}</strong>
+          </span>
+          <button
+            type="submit"
+            disabled={isUploading || !uploadTitle.trim() || !uploadArtist.trim() || (!uploadVideoFile && !uploadVideoUrlInput.trim())}
+            className="cursor-pointer bg-gradient-to-r from-red-600 to-amber-500 hover:from-red-500 hover:to-amber-400 disabled:opacity-40 disabled:cursor-not-allowed text-white font-mono font-black text-xs uppercase tracking-widest px-8 py-3.5 rounded-xl border-2 border-red-400 shadow-[0_0_30px_rgba(220,38,38,0.5)] transition"
+          >
+            {isUploading ? 'SYNDICATING TO CLOUD CDN...' : '▶ UPLOAD & SYNDICATE TO MVN 24/7'}
+          </button>
+        </div>
+      </form>
+    </div>
+  );
+
   const renderVault = () => (
     <div className="space-y-6">
       <div className="flex items-center justify-between">
@@ -280,6 +437,13 @@ export default function MVNDashboard({ userNode, onBack, submissions, setSubmiss
           <h3 className="font-cyber text-sm font-bold tracking-wider text-white">VIDEO VAULT</h3>
           <p className="text-[10px] text-slate-400">Your submitted & syndicated MVN master music videos</p>
         </div>
+        <button
+          type="button"
+          onClick={() => setActiveTab('submit')}
+          className="cursor-pointer bg-red-600 hover:bg-red-500 text-white font-mono font-black text-xs uppercase tracking-widest px-4 py-2 rounded-xl border border-red-400 shadow-[0_0_18px_rgba(220,38,38,0.4)] flex items-center gap-2 transition"
+        >
+          <Upload className="w-4 h-4" /> + UPLOAD NEW TRACK
+        </button>
       </div>
 
       <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
@@ -329,7 +493,10 @@ export default function MVNDashboard({ userNode, onBack, submissions, setSubmiss
         </div>
         <nav className="flex-1 p-4 space-y-1">
           <button onClick={() => setActiveTab('dashboard')} className={`w-full flex items-center gap-3 px-4 py-3 rounded-xl text-xs font-bold transition ${activeTab === 'dashboard' ? 'bg-amber-500/20 text-amber-400' : 'text-slate-400 hover:bg-white/5'}`}><BarChart3 className="w-4 h-4" /> Studio Dashboard</button>
-          <button onClick={() => setShowSubmitInfo(true)} className={`w-full flex items-center gap-3 px-4 py-3 rounded-xl text-xs font-bold transition text-slate-400 hover:bg-white/5`}><Info className="w-4 h-4" /> Submit Music</button>
+          <button onClick={() => setActiveTab('submit')} className={`cursor-pointer w-full flex items-center gap-3 px-4 py-3 rounded-xl text-xs font-black uppercase tracking-wider transition-all ${activeTab === 'submit' ? 'bg-red-600/20 text-red-400 border-2 border-red-500 shadow-[0_0_20px_rgba(220,38,38,0.35)]' : 'text-slate-400 hover:text-white hover:bg-white/5 border border-transparent'}`}>
+            <Upload className="w-4 h-4 text-red-500" />
+            <span>Submit Music Video</span>
+          </button>
           <button onClick={() => setActiveTab('vault')} className={`w-full flex items-center gap-3 px-4 py-3 rounded-xl text-xs font-bold transition ${activeTab === 'vault' ? 'bg-amber-500/20 text-amber-400' : 'text-slate-400 hover:bg-white/5'}`}><Film className="w-4 h-4" /> Video Vault</button>
         </nav>
         <div className="p-4 border-t border-white/10">
@@ -346,6 +513,7 @@ export default function MVNDashboard({ userNode, onBack, submissions, setSubmiss
         <div className="flex-1 overflow-y-auto p-6">
           <div className="max-w-6xl mx-auto">
             {activeTab === 'dashboard' && renderDashboard()}
+            {activeTab === 'submit' && renderSubmitMusic()}
             {activeTab === 'vault' && renderVault()}
           </div>
         </div>

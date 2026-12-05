@@ -1,3 +1,4 @@
+import kreationLogoImg from '../../assets/platforms/kreation_logo.png';
 import { ProductionInspectorModal } from '../ProductionInspectorModal';
 import UniversalScrubPlayer from '../UniversalScrubPlayer';
 import React, { useState } from 'react';
@@ -658,9 +659,7 @@ export default function KreationDashboard({ userNode, onBack, games, setGames }:
       <div className="w-64 border-r border-white/10 bg-white/[0.02] flex flex-col">
         <div className="p-6 border-b border-white/10">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-purple-500 to-pink-600 flex items-center justify-center">
-              <Gamepad2 className="w-5 h-5 text-white" />
-            </div>
+            <div className="w-11 h-11 rounded-xl bg-black border-2 border-purple-500 p-1 flex items-center justify-center shadow-[0_0_18px_rgba(168,85,247,0.45)] overflow-hidden shrink-0"><img src={kreationLogoImg} alt="Kreation" className="w-full h-full object-contain" /></div>
             <div>
               <h2 className="font-cyber text-sm font-bold text-white">KREATION</h2>
               <p className="text-[10px] text-slate-500">Gaming Platform</p>

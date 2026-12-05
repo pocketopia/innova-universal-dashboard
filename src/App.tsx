@@ -1,3 +1,8 @@
+import mvnBrandLogo from './assets/platforms/mvn_logo.png';
+import kreationBrandLogo from './assets/platforms/kreation_logo.png';
+import hekticBrandLogo from './assets/platforms/hektictv_logo.png';
+import archavenBrandLogo from './assets/platforms/archaven_logo.png';
+import streamshareBrandLogo from './assets/platforms/streamshare_logo.jpg';
 import CreatorBankAndInvaHub from './components/CreatorBankAndInvaHub';
 import InnovaTelegramModal from './components/InnovaTelegramModal';
 import { loadTelegramMessages, sendTelegramMessage, syncTelegramWithMasterBrain, getTelegramNotificationsEnabled, setTelegramNotificationsEnabled } from './lib/innovaTelegramDb';
@@ -535,33 +540,33 @@ export default function App() {
                   {/* ACTIVE: KREATION GAMING (Indie Sandbox) */}
               <div onClick={() => { setActiveTab('kreation'); setAppState('platform'); }} className="group cursor-pointer bg-white/5 border border-white/10 hover:border-purple-500/40 p-6 rounded-2xl flex flex-col justify-between min-h-[220px] transition relative overflow-hidden">
                 <div className="absolute top-0 right-0 bg-purple-500 text-white text-[8px] font-black px-3 py-1 rounded-bl-lg tracking-widest uppercase">Indie Sandbox Live</div>
-                <div><Gamepad2 className="w-8 h-8 text-purple-400 mb-4" /><h4 className="font-black text-lg text-white">KREATION GAMING</h4><p className="text-xs text-white/60 mt-2">WASM indie container execution matrix. (1st-party Originals coming soon).</p></div>
+                <div><img src={kreationBrandLogo} alt="Kreation Gaming" className="w-14 h-14 object-contain rounded-xl border border-purple-500/50 bg-black p-1 mb-4 shadow-[0_0_18px_rgba(168,85,247,0.35)]" /><h4 className="font-black text-lg text-white">KREATION GAMING</h4><p className="text-xs text-white/60 mt-2">WASM indie container execution matrix. (1st-party Originals coming soon).</p></div>
                 <div className="mt-4 pt-4 border-t border-white/10 flex justify-between items-center text-xs font-semibold text-purple-400 group-hover:text-white"><span>OPEN VALVE</span><ChevronRight className="w-4 h-4" /></div>
               </div>
 
               {/* ACTIVE: MUSIC VIDEO NET */}
               <div onClick={() => { setActiveTab('entertainment'); setSubPlatform('mvn'); setAppState('platform'); }} className="group cursor-pointer bg-white/5 border border-white/10 hover:border-amber-500/40 p-6 rounded-2xl flex flex-col justify-between min-h-[220px] transition">
-                <div><svg className="w-8 h-8 text-amber-400 mb-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M2 12h3l3-9 4 18 4-13 3 4h3"/></svg><h4 className="font-black text-lg text-white">MUSIC VIDEO NET</h4><p className="text-xs text-white/60 mt-2">Acoustic spatial metadata registry. Query pipeline arrays with embedded automated audits.</p></div>
+                <div><img src={mvnBrandLogo} alt="MVN" className="w-14 h-14 object-contain rounded-xl border border-amber-500/50 bg-black p-1 mb-4 shadow-[0_0_18px_rgba(245,158,11,0.35)]" /><h4 className="font-black text-lg text-white">MUSIC VIDEO NET</h4><p className="text-xs text-white/60 mt-2">Acoustic spatial metadata registry. Query pipeline arrays with embedded automated audits.</p></div>
                 <div className="mt-4 pt-4 border-t border-white/10 flex justify-between items-center text-xs font-semibold text-amber-400 group-hover:text-white"><span>OPEN STREAM</span><ChevronRight className="w-4 h-4" /></div>
               </div>
 
               {/* ACTIVE: ARCHAVEN CINEMA */}
               <div onClick={() => { setActiveTab('entertainment'); setSubPlatform('archaven'); setAppState('platform'); }} className="group cursor-pointer bg-white/5 border border-white/10 hover:border-cyan-500/40 p-6 rounded-2xl flex flex-col justify-between min-h-[220px] transition relative overflow-hidden">
                 <div className="absolute top-0 right-0 bg-cyan-500 text-black text-[8px] font-black px-3 py-1 rounded-bl-lg tracking-widest uppercase">AI Cinema Live</div>
-                <div><Film className="w-8 h-8 text-cyan-400 mb-4" /><h4 className="font-black text-lg text-white">ARCHAVEN CINEMA</h4><p className="text-xs text-white/60 mt-2">High-bitrate AI-only series & film distribution. Process global automated licensing matrices.</p></div>
+                <div><img src={archavenBrandLogo} alt="ArcHaven" className="w-14 h-14 object-cover rounded-xl border border-cyan-500/50 bg-black mb-4 shadow-[0_0_18px_rgba(6,182,212,0.4)]" /><h4 className="font-black text-lg text-white">ARCHAVEN CINEMA</h4><p className="text-xs text-white/60 mt-2">High-bitrate AI-only series & film distribution. Process global automated licensing matrices.</p></div>
                 <div className="mt-4 pt-4 border-t border-white/10 flex justify-between items-center text-xs font-semibold text-cyan-400 group-hover:text-white"><span>OPEN CINEMA</span><ChevronRight className="w-4 h-4" /></div>
               </div>
 
               {/* ACTIVE: HEKTIC TV */}
               <div onClick={() => { setActiveTab('entertainment'); setSubPlatform('hektic'); setAppState('platform'); }} className="group cursor-pointer bg-white/5 border border-white/10 hover:border-indigo-500/40 p-6 rounded-2xl flex flex-col justify-between min-h-[220px] transition relative overflow-hidden">
                 <div className="absolute top-0 right-0 bg-indigo-500 text-white text-[8px] font-black px-3 py-1 rounded-bl-lg tracking-widest uppercase">Live Broadcast</div>
-                <div><Database className="w-8 h-8 text-red-500 mb-4" /><h4 className="font-black text-lg text-white">HEKTIC LIVE TV</h4><p className="text-xs text-white/60 mt-2">Decentralized edge caching arrays. Audit real-time streaming bitstreams and telemetry.</p></div>
+                <div><img src={hekticBrandLogo} alt="Hektic TV" className="w-14 h-14 object-contain rounded-xl border-2 border-red-600 bg-black p-1 mb-4 shadow-[0_0_20px_rgba(220,38,38,0.5)]" /><h4 className="font-black text-lg text-white">HEKTIC LIVE TV</h4><p className="text-xs text-white/60 mt-2">Decentralized edge caching arrays. Audit real-time streaming bitstreams and telemetry.</p></div>
                 <div className="mt-4 pt-4 border-t border-white/10 flex justify-between items-center text-xs font-semibold text-indigo-400 group-hover:text-white"><span>OPEN BROADCAST</span><ChevronRight className="w-4 h-4" /></div>
               </div>
 
               {/* ACTIVE: STREAMSHARE B2B */}
               <div onClick={() => { setActiveTab('streamshare'); setAppState('platform'); }} className="group cursor-pointer bg-white/5 border border-white/10 hover:border-emerald-500/40 p-6 rounded-2xl flex flex-col justify-between min-h-[220px] transition">
-                <div><Share2 className="w-8 h-8 text-emerald-400 mb-4" /><h4 className="font-black text-lg text-white">STREAMSHARE B2B</h4><p className="text-xs text-white/60 mt-2">Dual-persona collaborative interface. Sign file distributions directly with target client nodes.</p></div>
+                <div><img src={streamshareBrandLogo} alt="StreamShare" className="w-14 h-14 object-cover rounded-xl border border-emerald-500/50 bg-black mb-4 shadow-[0_0_18px_rgba(16,185,129,0.35)]" /><h4 className="font-black text-lg text-white">STREAMSHARE B2B</h4><p className="text-xs text-white/60 mt-2">Dual-persona collaborative interface. Sign file distributions directly with target client nodes.</p></div>
                 <div className="mt-4 pt-4 border-t border-white/10 flex justify-between items-center text-xs font-semibold text-emerald-400 group-hover:text-white"><span>OPEN WORKROOM</span><ChevronRight className="w-4 h-4" /></div>
               </div>
             </div>

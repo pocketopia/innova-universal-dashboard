@@ -1,3 +1,4 @@
+import archavenLogoImg from '../../assets/platforms/archaven_logo.png';
 import { ProductionInspectorModal } from '../ProductionInspectorModal';
 import UniversalScrubPlayer from '../UniversalScrubPlayer';
 import { storeMediaFileInVault, resolveMediaVaultUrl, saveGlobalSubmission, getStoredGlobalSubmissions } from '../../lib/mediaVault';
@@ -1435,9 +1436,7 @@ export default function ArcHavenDashboard({ userNode, onBack, submissions, setSu
             <span className="text-xs font-bold">BACK TO HUB</span>
           </button>
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-cyan-500 to-purple-600 flex items-center justify-center">
-              <Film className="w-5 h-5 text-white" />
-            </div>
+            <div className="w-11 h-11 rounded-xl bg-black border-2 border-cyan-500 flex items-center justify-center shadow-[0_0_18px_rgba(6,182,212,0.45)] overflow-hidden shrink-0"><img src={archavenLogoImg} alt="ArcHaven" className="w-full h-full object-cover" /></div>
             <div>
               <h2 className="font-cyber text-sm font-bold text-white tracking-wider">ARCHAVEN</h2>
               <p className="text-[10px] text-slate-500">Cinema Distribution</p>

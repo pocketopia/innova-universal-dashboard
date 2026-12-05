@@ -1,3 +1,4 @@
+import hekticLogoImg from '../../assets/platforms/hektictv_logo.png';
 import { ProductionInspectorModal } from '../ProductionInspectorModal';
 import UniversalScrubPlayer from '../UniversalScrubPlayer';
 import React, { useState, useRef } from 'react';
