@@ -264,8 +264,9 @@ export default function HekticDashboard({ userNode, onBack, submissions, setSubm
     let mounted = true;
     fetchEcosystemContent('HekticTV').then((items: any[]) => {
       if (!mounted || !Array.isArray(items) || items.length === 0) return;
+      const hekticOnly = items.filter((x: any) => !String(x.id || '').startsWith('MVN-') && String(x.tenant || 'HekticTV').toUpperCase() !== 'MVN');
       if (typeof setSubmissions === 'function') {
-        setSubmissions(items.map((x: any) => ({
+        setSubmissions(hekticOnly.map((x: any) => ({
           id: x.id,
           title: x.title || 'Untitled Broadcast',
           status: (x.status === 'approved' || x.status === 'live') ? 'live' : (x.status || 'pending'),
@@ -333,8 +334,21 @@ export default function HekticDashboard({ userNode, onBack, submissions, setSubm
   const isAdmin = userNode?.handle?.toUpperCase() === '@TICKER';
 
   // Fallback to verified Hektic broadcasts when submissions prop is empty
-  const allSubmissions: HekticSubmission[] =
-    Array.isArray(submissions) && submissions.length > 0 ? submissions : VERIFIED_HEKTIC_BROADCASTS;
+  const allSubmissions: HekticSubmission[] = (() => {
+    const rawList = Array.isArray(submissions) && submissions.length > 0 ? submissions : VERIFIED_HEKTIC_BROADCASTS;
+    const seen = new Set<string>();
+    const filtered: HekticSubmission[] = [];
+    for (const s of rawList) {
+      const idStr = String(s?.id || '');
+      const tenantStr = String((s as any)?.tenant || 'HekticTV').toUpperCase();
+      if (!idStr || idStr.startsWith('MVN-') || tenantStr === 'MVN') continue;
+      if (!seen.has(idStr)) {
+        seen.add(idStr);
+        filtered.push(s);
+      }
+    }
+    return filtered;
+  })();
   const pendingSubmissions = allSubmissions.filter(s => s.status === 'pending');
   const liveSubmissions = allSubmissions.filter(s => s.status === 'live');
 

@@ -216,7 +216,7 @@ export default function MVNDashboard({ userNode, onBack, submissions, setSubmiss
       await submitContent(newItem);
       saveGlobalSubmission(newItem);
       if (typeof setSubmissions === 'function') {
-        setSubmissions((prev: any[]) => [newItem, ...(Array.isArray(prev) ? prev : [])]);
+        setSubmissions((prev: any[]) => [newItem, ...(Array.isArray(prev) ? prev.filter((p: any) => String(p?.id) !== String(newId)) : [])]);
       }
       await clearPlatformDraft('MVN');
       setRemoteMvnList(prev => [{ id: newId, songTitle: newItem.songTitle, primaryArtist: newItem.primaryArtist, genre: newItem.genre, duration: newItem.duration, status: 'syndicated', submittedAt: newItem.submittedAt, thumbnail: autoThumb, videoUrl: finalVideoUrl }, ...prev]);
