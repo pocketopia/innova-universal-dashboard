@@ -1,3 +1,48 @@
+
+// Automatically unbind any mobile phone (iPhone/Android) from @TICKER's test session
+// while keeping @TICKER's MacBook Pro laptop strictly bound to @TICKER.
+export function releasePhoneFromTickerNode(): void {
+  if (typeof window === 'undefined') return;
+  try {
+    const ua = navigator.userAgent || '';
+    const isMobilePhone = /iPhone|iPod|Android.*Mobile|Windows Phone/i.test(ua);
+    if (isMobilePhone) {
+      const currentUser = String(localStorage.getItem('innova-username') || '').replace(/^@+/, '').toUpperCase();
+      if (currentUser === 'TICKER' || currentUser === 'TICKERTWIZTED') {
+        localStorage.removeItem('innova-username');
+        localStorage.removeItem('innova_user_profile');
+      }
+    }
+    const rawBonds = localStorage.getItem('innova_device_bonds_v1');
+    if (rawBonds) {
+      const parsed = JSON.parse(rawBonds);
+      if (Array.isArray(parsed)) {
+        const cleaned = parsed.filter((b: any) => {
+          const owner = String(b?.ownerHandle || b?.handle || '').replace(/^@+/, '').toUpperCase();
+          const devType = String(b?.deviceType || b?.type || b?.deviceName || '').toLowerCase();
+          const isPhoneEntry = devType.includes('phone') || devType.includes('iphone') || devType.includes('mobile') || isMobilePhone;
+          if ((owner === 'TICKER' || owner === 'TICKERTWIZTED') && isPhoneEntry) {
+            return false; // Remove phone from @TICKER node!
+          }
+          return true;
+        });
+        localStorage.setItem('innova_device_bonds_v1', JSON.stringify(cleaned));
+      } else if (parsed && typeof parsed === 'object') {
+        for (const key of Object.keys(parsed)) {
+          const entry = parsed[key];
+          const owner = String(entry?.ownerHandle || entry?.handle || entry || '').replace(/^@+/, '').toUpperCase();
+          const isPhoneEntry = isMobilePhone || /iphone|phone|mobile/i.test(JSON.stringify(entry));
+          if ((owner === 'TICKER' || owner === 'TICKERTWIZTED') && isPhoneEntry) {
+            delete parsed[key];
+          }
+        }
+        localStorage.setItem('innova_device_bonds_v1', JSON.stringify(parsed));
+      }
+    }
+  } catch {}
+}
+releasePhoneFromTickerNode();
+
 import { sanitizeAndRestorePioneerRegistry } from './pioneerLifetimeRegistry';
 import { ensureHardwareEnclaveKeyPair, recordBlockedIntrusionAttempt } from './innovaSecurityFortress';
 // Hardware-Bound Ring Comm Node Registry + Loop-Free Cross-Device Sync Engine
@@ -750,6 +795,20 @@ export const checkNodeRegistrationStatus = (rawHandle: string): NodeRecognitionC
       locationSignature: loc,
       deviceName: devInfo.name,
       message: `HANDSHAKE PENDING APPROVAL: Host @${existingHostOwner} invited ${formatted} via Innova Telegram. Click "Approve" in Innova Telegram first.`
+    };
+  }
+
+  const isPhoneDevice = typeof navigator !== 'undefined' && /iPhone|iPod|Android.*Mobile/i.test(navigator.userAgent || '');
+  if (isPhoneDevice && (existingHostOwner === 'TICKER' || existingHostOwner === 'TICKERTWIZTED') && formatted !== '@HENRY') {
+    releasePhoneFromTickerNode();
+    return {
+      status: 'AUTHORIZED_OWNER',
+      normalizedHandle: formatted,
+      primaryHardwareOwner: formatted.replace(/^@+/, ''),
+      deviceFingerprint: fp,
+      locationSignature: loc,
+      deviceName: devInfo.name,
+      message: `✓ Hardware Enclave Bound to ${formatted} on ${devInfo.name}.`
     };
   }
 

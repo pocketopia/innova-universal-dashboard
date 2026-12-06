@@ -347,13 +347,18 @@ export default function App() {
           onAuthenticated={(username) => {
             const cleanCandidate = String(username || '').trim().replace(/^@+/, '').toUpperCase();
             const isTicker = cleanCandidate === 'TICKER' || cleanCandidate === 'TICKERTWIZTED';
-            if (!isTicker) {
+            const isMobilePhone = typeof navigator !== 'undefined' && /iPhone|iPod|Android.*Mobile/i.test(navigator.userAgent || '');
+
+            // Only treat this device as @TICKER's bound laptop if it is a non-phone where @TICKER is already the bound owner
+            const existingHost = String(localStorage.getItem('innova_hardware_host_owner') || localStorage.getItem('innova-username') || '').replace(/^@+/, '').toUpperCase();
+            const isTickersBoundLaptop = !isMobilePhone && (existingHost === 'TICKER' || existingHost === 'TICKERTWIZTED');
+
+            if (!isTicker && (isTickersBoundLaptop || cleanCandidate === 'HENRY')) {
               const rawShared = localStorage.getItem('innova_shared_device_permissions_v1');
               const sharedList = rawShared ? JSON.parse(rawShared) : [];
               const isApprovedFriend = Array.isArray(sharedList) && sharedList.some((p: any) => String(p.friendHandle || '').replace(/^@+/, '').toUpperCase() === cleanCandidate && p.status === 'approved');
               if (!isApprovedFriend || cleanCandidate === 'HENRY') {
-                alert('HARDWARE ENCLAVE LOCK: @' + cleanCandidate + ' is blocked on @TICKER\'s laptop. Only @TICKER or a friend approved via Innova Telegram Handshake may log in on this device.');
-                localStorage.removeItem('innova-username');
+                alert("HARDWARE ENCLAVE LOCK: @" + cleanCandidate + " is blocked on @TICKER's laptop. Only @TICKER or a friend approved via Innova Telegram Handshake may log in on this device.");
                 setAppState('setup');
                 return;
               }
